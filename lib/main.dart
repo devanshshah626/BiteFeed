@@ -1,4 +1,4 @@
-import 'package:bite_feed/views/map/MapPage.dart';
+import 'package:bite_feed/widgets/Post.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -31,10 +31,8 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      // home: const MyHomePage(title: 'Flutter Demo Home Page'),
-      home: const MapPage(),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
-
   }
 }
 
@@ -107,6 +105,9 @@ class _MyHomePageState extends State<MyHomePage> {
           // wireframe for each widget.
           mainAxisAlignment: .center,
           children: [
+            Post(
+              reviewDate: DateTime.now(),
+            ),
             const Text('You have pushed the button this many times:'),
             Text(
               '$_counter',
