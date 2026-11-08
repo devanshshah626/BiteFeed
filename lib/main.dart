@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:bite_feed/navigation/main_navigation.dart';
+import 'views/auth/login_view.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,23 +16,16 @@ class MyApp extends StatelessWidget {
       title: 'BiteFeed',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-        ),
-        useMaterial3: true,
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      routerConfig: appRouter,
+      // home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const LoginView(),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
-
-  // This widget is stateful, meaning it has a State object
-  // defined below. The state contains fields that affect its appearance.
-
   final String title;
 
   @override
@@ -44,18 +37,14 @@ class _MyHomePageState extends State<MyHomePage> {
 
   void _incrementCounter() {
     setState(() {
-      // This call to setState tells the Flutter framework that
-      // something has changed and the build method will run again.
       _counter++;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called.
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Change the color to Colors.amber and trigger hot reload.
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
