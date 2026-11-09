@@ -1,30 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../models/PostModel.dart';
 
 class Post extends StatefulWidget {
 
-  final int likes;
-  final bool isLiked;
-  final bool isSaved;
-  final double rating;
-  final String reviewBody;
-  final DateTime reviewDate;
-  final String userName;
-  final String restaurant;
-  final String postBody;
+  final PostModel data;
 
   const Post({
     super.key,
-    this.likes = 0,
-    this.isLiked = false,
-    this.isSaved = false,
-    this.rating = 0.0,
-    this.reviewBody = '',
-    required this.reviewDate,
-    this.userName = 'Test User',
-    this.restaurant = 'Test restaurant name',
-    this.postBody = "This is a test body, its static and doesn't change right now... but it will soon!"
-
+    required this.data
   });
 
   @override
@@ -45,13 +29,13 @@ class _PostState extends State<Post> {
   @override
   void initState() {
     super.initState();
-    _likes = widget.likes;
-    _isSaved = widget.isSaved;
-    _isLiked = widget.isLiked;
-    _reviewDate = DateFormat('MMM dd, yyyy').format(widget.reviewDate);
-    _userName = widget.userName;
-    _postBody = widget.postBody;
-    _restaurant = widget.restaurant;
+    _likes = widget.data.likes;
+    _isSaved = widget.data.isSaved;
+    _isLiked = widget.data.isLiked;
+    _reviewDate = DateFormat('MMM dd, yyyy').format(widget.data.reviewDate);
+    _userName = widget.data.userName;
+    _postBody = widget.data.postBody;
+    _restaurant = widget.data.restaurant;
 
 
   }
