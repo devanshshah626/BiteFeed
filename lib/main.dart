@@ -1,9 +1,13 @@
-import 'package:bite_feed/views/feed/widgets/Post.dart';
 import 'package:flutter/material.dart';
 import 'package:bite_feed/navigation/main_navigation.dart';
-import 'views/auth/login_view.dart';
+import 'package:bite_feed/services/notification_service.dart';
+void main() async{
+  // prevent async initialization crashes
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  // notification service setup
+  await NotificationService.initialize();
+
   runApp(const MyApp());
 }
 
@@ -16,9 +20,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'BiteFeed',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
       // home: const MyHomePage(title: 'Flutter Demo Home Page'),
       routerConfig: appRouter,
     );
