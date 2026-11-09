@@ -1,9 +1,50 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bite_feed/views/feed/widgets/Post.dart';
+import '../../../models/PostModel.dart';
 
 class FeedPage extends StatelessWidget {
-  const FeedPage({super.key});
+   FeedPage({super.key});
+
+  // just dummy data for now, will change to read from db when its set up
+  List<PostModel> posts = [
+    PostModel(
+      likes: 42,
+      isLiked: true,
+      isSaved: false,
+      reviewDate: DateTime.now().subtract(Duration(hours: 2)),
+      userName: "AlexEatsWorld",
+      restaurant: "The Golden Noodle",
+      postBody: "Hands down the best spicy miso ramen in the city! The broth was rich and the chashu pork melted in my mouth. 10/10 will come back.",
+    ),
+    PostModel(
+      likes: 128,
+      isLiked: false,
+      isSaved: true,
+      reviewDate: DateTime.now().subtract(Duration(days: 1)),
+      userName: "Sarah_Connoisseur",
+      restaurant: "Le Petit Bistro",
+      postBody: "Tried their tasting menu tonight. The duck confit was perfectly crisp, but the service was a bit slow for a Tuesday night.",
+    ),
+    PostModel(
+      likes: 0,
+      isLiked: false,
+      isSaved: false,
+      reviewDate: DateTime.now().subtract(Duration(days: 3)),
+      userName: "BurgerBoss",
+      restaurant: "Smashed & Stacked",
+      postBody: "Decent smash burgers, but nothing groundbreaking. Truffle fries are definitely worth ordering though!",
+    ),
+    PostModel(
+      likes: 256,
+      isLiked: true,
+      isSaved: true,
+      reviewDate: DateTime.now().subtract(Duration(days: 5)),
+      userName: "CafeCaffeine",
+      restaurant: "Roast & Brew Co.",
+      postBody: "Found my new favorite remote work spot. Incredible oat milk lattes and the lavender croissants are to die for. ☕✨",
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -19,11 +60,15 @@ class FeedPage extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(
-        child: Text(
-          'Your Feed Will Appear Here',
-          style: TextStyle(fontSize: 18),
-        ),
+      body: ListView.builder(
+        itemCount: posts.length,
+        itemBuilder: (context, index) {
+          final postData = posts[index];
+
+          return Post(
+              data: postData
+          );
+        },
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:bite_feed/views/feed/widgets/FeedPage.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bite_feed/views/map/MapPage.dart';
+import '../views/profile/ProfilePage.dart';
 
 
 final GoRouter appRouter = GoRouter(
@@ -18,7 +19,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/feed',
-              builder: (context, state) => const FeedPage(),
+              builder: (context, state) => FeedPage(),
             ),
           ],
         ),
@@ -98,22 +99,6 @@ class MainNavigationPage extends StatelessWidget {
             label: 'Explore',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-      ),
-      body: const Center(
-        child: Text('Profile Page'),
       ),
     );
   }
