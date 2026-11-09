@@ -1,3 +1,5 @@
+import 'package:bite_feed/views/feed/Feed.dart';
+import 'package:bite_feed/views/feed/widgets/Post.dart';
 import 'package:flutter/material.dart';
 import 'package:bite_feed/navigation/main_navigation.dart';
 import 'views/auth/login_view.dart';
