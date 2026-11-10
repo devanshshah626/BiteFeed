@@ -8,7 +8,7 @@ class FeedPage extends StatelessWidget {
   FeedPage({super.key});
 
   // just dummy data for now, will change to read from db when its set up
-  List<PostModel> posts = [
+  final List<PostModel> posts = [
     PostModel(
       likes: 42,
       isLiked: true,

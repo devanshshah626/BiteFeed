@@ -9,14 +9,22 @@ import '../views/auth/login_view.dart';
 final GoRouter appRouter = GoRouter(
   initialLocation: '/login',
   routes: [
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginView(),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return MainNavigationPage(navigationShell: navigationShell);
       },
       branches: [
+
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/login', builder: (context, state) => LoginView()),
+            GoRoute(
+              path: '/profile',
+              builder: (context, state) => const ProfilePage(),
+            ),
           ],
         ),
         StatefulShellBranch(

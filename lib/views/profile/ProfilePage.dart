@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
+// Notification service
+import 'package:bite_feed/services/notification_service.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -20,24 +22,21 @@ class _ProfilePageState extends State {
       'restaurant': 'Che Lahkeel',
       'date': 'Nov 5, 2026',
       'rating': 5,
-      'review':
-          'Tried the QuesaBirria and Mexican Nachos after a heavy gym session. Unreal flavor, super tender meat, and huge portions!',
+      'review': 'Tried the QuesaBirria and Mexican Nachos after a heavy gym session. Unreal flavor, super tender meat, and huge portions!',
       'likes': 14,
     },
     {
       'restaurant': 'Osmows Shawarma',
       'date': 'Nov 2, 2026',
       'rating': 4,
-      'review':
-          'Chicken on the rocks after afternoon lectures. Always hits the spot when you need quick protein before the commute home.',
+      'review': 'Chicken on the rocks after afternoon lectures. Always hits the spot when you need quick protein before the commute home.',
       'likes': 9,
     },
     {
       'restaurant': 'Insomnia Cookies',
       'date': 'Oct 28, 2026',
       'rating': 5,
-      'review':
-          'Warm chocolate chunk cookies right out of the oven. Easily a 5/5 late night dessert spot.',
+      'review': 'Warm chocolate chunk cookies right out of the oven. Easily a 5/5 late night dessert spot.',
       'likes': 21,
     },
   ];
@@ -92,12 +91,24 @@ class _ProfilePageState extends State {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 setState(() {
                   username = nameController.text;
                   bio = bioController.text;
                 });
                 Navigator.pop(context);
+                //Add notification when profile is updated
+                try {
+                  await NotificationService.showNotification(
+                    title: 'Profile Updated',
+                    body:
+                        'Your profile details have been successfully updated.',
+                  );
+                  print("Notification method executed without crashing!");
+                } catch (e, stacktrace) {
+                  print("NOTIFICATION ERROR: $e");
+                  print("STACKTRACE: $stacktrace");
+                }
               },
               child: const Text('Save'),
             ),
@@ -180,16 +191,10 @@ class _ProfilePageState extends State {
                   ),
                   Text(
                     handle,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    bio,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  Text(bio, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -206,10 +211,7 @@ class _ProfilePageState extends State {
                     icon: Icon(Icons.rate_review_outlined),
                     text: 'My Reviews',
                   ),
-                  Tab(
-                    icon: Icon(Icons.bookmark_border),
-                    text: 'Saved Spots',
-                  ),
+                  Tab(icon: Icon(Icons.bookmark_border), text: 'Saved Spots'),
                 ],
               ),
             ),
@@ -344,19 +346,10 @@ class _ProfilePageState extends State {
       children: [
         Text(
           count,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: Colors.grey,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
       ],
     );
   }
