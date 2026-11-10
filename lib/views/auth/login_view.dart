@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../viewmodels/auth/login_viewmodel.dart';
 
@@ -36,11 +37,7 @@ class _LoginViewState extends State<LoginView> {
     if (!mounted) return;
     if (!success) return;
 
-    // TODO(tamim): Navigate to the feed screen after a successful sign-in.
-    // Use Navigator.pushReplacement(...) for now, or context.go('/feed')
-    // once the team adds go_router. This must replace the login screen so
-    // the user cannot navigate back to it with the back button.
-
+    context.go('/feed');
   }
 
   @override
