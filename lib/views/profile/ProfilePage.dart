@@ -97,18 +97,19 @@ class _ProfilePageState extends State {
                   bio = bioController.text;
                 });
                 Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text(
+                      'Notification: Item saved successfully!',
+                    ),
+                    duration: const Duration(seconds: 3),
+                  ),
+                );
                 //Add notification when profile is updated
-                try {
-                  await NotificationService.showNotification(
-                    title: 'Profile Updated',
-                    body:
-                        'Your profile details have been successfully updated.',
-                  );
-                  print("Notification method executed without crashing!");
-                } catch (e, stacktrace) {
-                  print("NOTIFICATION ERROR: $e");
-                  print("STACKTRACE: $stacktrace");
-                }
+                await NotificationService.showNotification(
+                  title: 'Profile Updated',
+                  body: 'Your profile details have been successfully updated.',
+                );
               },
               child: const Text('Save'),
             ),

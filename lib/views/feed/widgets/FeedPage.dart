@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bite_feed/views/feed/widgets/Post.dart';
+
 import '../../../models/PostModel.dart';
 
 class FeedPage extends StatelessWidget {
-   FeedPage({super.key});
+  FeedPage({super.key});
 
   // just dummy data for now, will change to read from db when its set up
-  List<PostModel> posts = [
+  final List<PostModel> posts = [
     PostModel(
       likes: 42,
       isLiked: true,
@@ -65,9 +66,7 @@ class FeedPage extends StatelessWidget {
         itemBuilder: (context, index) {
           final postData = posts[index];
 
-          return Post(
-              data: postData
-          );
+          return Post(data: postData);
         },
       ),
     );

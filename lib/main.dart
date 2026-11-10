@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bite_feed/navigation/main_navigation.dart';
+import "package:bite_feed/views/auth/login_view.dart";
 import 'package:bite_feed/services/notification_service.dart';
 void main() async{
   // prevent async initialization crashes
@@ -20,7 +21,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'BiteFeed',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      theme: ThemeData(
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+      ),
       // home: const MyHomePage(title: 'Flutter Demo Home Page'),
       routerConfig: appRouter,
     );

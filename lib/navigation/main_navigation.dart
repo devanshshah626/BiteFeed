@@ -2,51 +2,39 @@ import 'package:bite_feed/views/feed/widgets/FeedPage.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bite_feed/views/map/MapPage.dart';
-import '../views/profile/ProfilePage.dart';
 
+import '../views/profile/ProfilePage.dart';
+import '../views/auth/login_view.dart';
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/feed',
+  initialLocation: '/login',
   routes: [
+    GoRoute(path: '/login', builder: (context, state) => const LoginView()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
-        return MainNavigationPage(
-          navigationShell: navigationShell,
-        );
+        return MainNavigationPage(navigationShell: navigationShell);
       },
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(
-              path: '/feed',
-              builder: (context, state) => FeedPage(),
-            ),
+            GoRoute(path: '/feed', builder: (context, state) => FeedPage()),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
-              path: '/map',
-              builder: (context, state) => const MapPage(),
-            ),
+            GoRoute(path: '/map', builder: (context, state) => const MapPage()),
           ],
         ),
       ],
     ),
-    GoRoute(
-      path: '/profile',
-      builder: (context, state) => const ProfilePage(),
-    ),
+    GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
   ],
 );
 
 class MainNavigationPage extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
-  const MainNavigationPage({
-    super.key,
-    required this.navigationShell,
-  });
+  const MainNavigationPage({super.key, required this.navigationShell});
 
   void _showReviewComposer(BuildContext context) {
     showModalBottomSheet(
@@ -59,10 +47,7 @@ class MainNavigationPage extends StatelessWidget {
             child: SizedBox(
               height: 300,
               child: Center(
-                child: Text(
-                  'Review Composer',
-                  style: TextStyle(fontSize: 22),
-                ),
+                child: Text('Review Composer', style: TextStyle(fontSize: 22)),
               ),
             ),
           ),
