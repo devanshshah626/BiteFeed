@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:bite_feed/navigation/main_navigation.dart';
 import "package:bite_feed/views/auth/login_view.dart";
 import 'package:bite_feed/services/notification_service.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 void main() async{
   // prevent async initialization crashes
   WidgetsFlutterBinding.ensureInitialized();
-
   // notification service setup
   await NotificationService.initialize();
-
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 
