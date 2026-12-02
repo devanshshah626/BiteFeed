@@ -52,3 +52,6 @@ app.*.map.json
 /firebase-debug.log
 /firestore-debug.log
 /firebase-config.local.json
+# FlutterFire generated options
+firebase_options.dart
+
