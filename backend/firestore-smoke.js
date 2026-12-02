@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+
+const project = 'demo-bitefeed';
+const auth = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:';
+const db = 'http://127.0.0.1:8080/v1/projects/' + project + '/databases/(default)/documents';
+const run = Date.now();
+async function account(index) {
+  const credentials = { email: 'test-' + run + '-' + index + '@example.test',
+    password: 'emulator-test-test', returnSecureToken: true };
+  const params = { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(credentials) };
+  assert.equal((await fetch(auth + 'signUp?key=emulator', params)).status, 200);
+  const loggedIn = await fetch(auth + 'signInWithPassword?key=emulator', params);
+  assert.equal(loggedIn.status, 200);
+  return loggedIn.json();
+}
+
+function write(path, fields, user) {
+  return fetch(db + path, { method: 'PATCH', headers: {
+    'Content-Type': 'application/json', Authorization: 'Bearer ' + user.idToken,
+  }, body: JSON.stringify({fields}) });
+}
+const a = await account(1);
+const b = await account(2);
+const post = '/posts/smoke-' + run;
+const timestampValue = new Date().toISOString();
+const fields = {
+  userId: { stringValue: a.localId },
+  userName: { stringValue: 'Evaluator' },
+  restaurant: { stringValue: 'Test Cafe' },
+  postBody: { stringValue: 'Good lunch' },
+  rating: { integerValue: '4' },
+  postDate: { timestampValue },
+  reviewDate: { timestampValue },
+  placeId: { nullValue: null },
+  photo: { nullValue: null },
+  likes: { integerValue: '0' },
+};
+
+assert.equal((await fetch(db + '/posts')).status, 403);
+assert.equal((await write(post, fields, b)).status, 403);
+assert.equal((await write(post + '-too-long', { ...fields, postBody: { stringValue: 'a'.repeat(251) } }, a)).status, 403);
+assert.equal((await write(post + '-bad-rating', { ...fields, rating: { integerValue: '0' } }, a)).status, 403);
+assert.equal((await write(post, fields, a)).status, 200);
+assert.equal((await fetch(db + post, { headers: { Authorization: 'Bearer ' + b.idToken } })).status, 200);
+assert.equal((await write(post, fields, b)).status, 403);
+assert.equal((await write(post + '/likes/' + a.localId, {}, b)).status, 403);
+assert.equal((await write(post + '/likes/' + b.localId, {}, b)).status, 200);
+assert.equal((await write('/users/' + a.localId, { name: { stringValue: 'Evaluator' } }, a)).status, 200);
+assert.equal((await fetch(db + '/users/' + a.localId, {
+  headers: { Authorization: 'Bearer ' + b.idToken },
+})).status, 403);
+console.log('Firebase emulator checks passed for sign-up, sign-in, review validation, likes and profile ownership.');

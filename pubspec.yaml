@@ -1,5 +1,5 @@
 name: bite_feed
-description: "A new Flutter project."
+description: "Restaurant discovery and bite-sized dining reviews."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -31,17 +31,24 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
+  material_ui: ^1.10.0
   intl: ^0.20.3
-  maplibre: ^0.3.7+1
-  maplibre_gl: ^0.28.0
   go_router: ^18.1.3
   flutter_local_notifications: ^18.0.0
   firebase_core: ^5.2.0
   cloud_firestore: ^7.2.0
-  flutter_rating_bar: ^4.0.1
+
+  firebase_auth: ^7.1.0
+  shared_preferences: ^2.5.3
+  sqflite: ^2.4.2
+  image_picker: ^1.1.2
+  google_maps_flutter: ^2.12.0
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+  geolocator: ^14.0.0
+  http: ^1.4.0
+  timezone: ^0.9.4
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:

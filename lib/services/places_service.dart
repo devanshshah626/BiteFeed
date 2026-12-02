@@ -1,0 +1,51 @@
+import 'dart:convert';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+
+import '../models/venue.dart';
+
+class PlacesService {
+  static const endpoint = String.fromEnvironment('PLACES_ENDPOINT');
+
+  static Future<List<Venue>> search(
+    String query,
+    double lat,
+    double lng, {
+    bool area = false,
+  }) async {
+    final results = await _get('/places', {
+      'q': query,
+      'lat': '$lat',
+      'lng': '$lng',
+      'area': '$area',
+    }) as List;
+    return results
+        .map((row) => Venue.fromJson(row as Map<String, dynamic>))
+        .toList();
+  }
+
+  static Future<Venue> details(String id) async {
+    if (id.startsWith('sample-')) {
+      return Venue.samples.firstWhere((venue) => venue.id == id);
+    }
+    return Venue.fromJson(
+      await _get('/places/$id', {}) as Map<String, dynamic>,
+    );
+  }
+
+  static Future<dynamic> _get(String path, Map<String, String> query) async {
+    final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    if (token == null) throw StateError('Sign in to search live places');
+    final response = await http
+        .get(
+          Uri.parse('$endpoint$path').replace(queryParameters: query),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200) {
+      throw StateError('Could not load restaurants');
+    }
+    return jsonDecode(response.body);
+  }
+}

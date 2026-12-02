@@ -1,79 +1,106 @@
-import 'package:bite_feed/views/composer/Composer.dart';
-import 'package:bite_feed/views/feed/widgets/FeedPage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bite_feed/views/map/MapPage.dart';
 
-import '../views/profile/ProfilePage.dart';
-import '../views/auth/login_view.dart';
+import '../services/post_service.dart';
+import '../views/composer/composer.dart';
+import '../views/feed/widgets/feed_page.dart';
+import '../views/map/map_page.dart';
+import '../views/profile/profile_page.dart';
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: '/login',
-  routes: [
-    GoRoute(path: '/login', builder: (context, state) => const LoginView()),
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) {
-        return MainNavigationPage(navigationShell: navigationShell);
-      },
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/feed', builder: (context, state) => FeedPage()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/map', builder: (context, state) => const MapPage()),
-          ],
-        ),
-      ],
-    ),
-    GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
-  ],
-);
-
-class MainNavigationPage extends StatelessWidget {
-  final StatefulNavigationShell navigationShell;
-
-  const MainNavigationPage({super.key, required this.navigationShell});
+class SignedInApp extends StatefulWidget {
+  const SignedInApp({
+    super.key,
+    required this.store,
+    required this.theme,
+    required this.onSignOut,
+  });
+  final PostService store;
+  final ThemeData theme;
+  final Future<void> Function() onSignOut;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (BuildContext) {
-              return Composer();
-            },
-          );
-        },
+  State<SignedInApp> createState() => _SignedInAppState();
+}
 
-        child: const Icon(Icons.add),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Feed',
+class _SignedInAppState extends State<SignedInApp> {
+  late final _router = GoRouter(
+    initialLocation: '/feed',
+    redirect: (_, state) => state.uri.path == '/' ? '/feed' : null,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => Scaffold(
+          body: shell,
+          floatingActionButton: FloatingActionButton(
+            tooltip: 'Write review',
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => Composer(store: widget.store),
+            ),
+            child: const Icon(Icons.add),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Explore',
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: shell.currentIndex,
+            onDestinationSelected: (index) => shell.goBranch(index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.dynamic_feed_outlined),
+                label: 'Feed',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.map_outlined),
+                label: 'Explore',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                label: 'Profile',
+              ),
+            ],
+          ),
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/feed',
+                builder: (_, _) => FeedPage(store: widget.store),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/map',
+                builder: (_, _) => MapPage(store: widget.store),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => ProfilePage(
+                  store: widget.store,
+                  onSignOut: widget.onSignOut,
+                ),
+              ),
+            ],
           ),
         ],
       ),
-    );
+    ],
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    title: 'BiteFeed',
+    debugShowCheckedModeBanner: false,
+    theme: widget.theme,
+    routerConfig: _router,
+  );
 }

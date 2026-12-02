@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StarRatingWidget extends StatelessWidget {
   final int rating;
   final double size;
 
-  const StarRatingWidget({
-    super.key,
-    required this.rating,
-    this.size = 18.0,
-  });
+  const StarRatingWidget({super.key, required this.rating, this.size = 18.0});
 
   @override
   Widget build(BuildContext context) {

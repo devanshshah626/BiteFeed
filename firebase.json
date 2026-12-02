@@ -1,0 +1,41 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "bitefeed-91565",
+          "appId": "1:212577946243:android:8d1678939f946ffc29e9b6",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "bitefeed-91565",
+          "configurations": {
+            "android": "1:212577946243:android:8d1678939f946ffc29e9b6",
+            "ios": "1:212577946243:ios:bd8bf13543d71b6b29e9b6",
+            "macos": "1:212577946243:ios:bd8bf13543d71b6b29e9b6",
+            "web": "1:212577946243:web:497c48a86f387e5429e9b6",
+            "windows": "1:212577946243:web:bbd0b0e5035ba40729e9b6"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

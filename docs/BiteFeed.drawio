@@ -1,0 +1,309 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Class diagram">
+    <mxGraphModel grid="1" page="1" pageWidth="1200" pageHeight="850">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="app" value="&lt;b&gt;SignedInApp&lt;/b&gt;&lt;hr&gt;GoRouter, PostService&lt;hr&gt;build()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="50" y="50" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="composer" value="&lt;b&gt;Composer&lt;/b&gt;&lt;hr&gt;PostService, Venue?&lt;hr&gt;pickPhoto(), submit()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="390" y="50" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="explore" value="&lt;b&gt;MapPage&lt;/b&gt;&lt;hr&gt;PostService, PlacesService&lt;hr&gt;search(), nearMe()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="730" y="50" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="posts" value="&lt;b&gt;PostService&lt;/b&gt;&lt;hr&gt;posts, liked, saved, following&lt;hr&gt;initialize(), createPost(), toggleLike()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="50" y="260" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="model" value="&lt;b&gt;PostModel&lt;/b&gt;&lt;hr&gt;id, userId, placeId, rating, photo&lt;hr&gt;fromJson(), toJson()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="390" y="260" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="places" value="&lt;b&gt;PlacesService&lt;/b&gt;&lt;hr&gt;endpoint&lt;hr&gt;search(), details()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="730" y="260" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="local" value="&lt;b&gt;LocalStore&lt;/b&gt;&lt;hr&gt;SQLite / Shared Preferences&lt;hr&gt;read(), write()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="50" y="465" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="notify" value="&lt;b&gt;NotificationService&lt;/b&gt;&lt;hr&gt;Local notification plugin&lt;hr&gt;remind()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="390" y="465" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="venue" value="&lt;b&gt;Venue&lt;/b&gt;&lt;hr&gt;id, address, coordinates, hours&lt;hr&gt;fromJson()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="730" y="465" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" value="owns" edge="1" parent="1" source="app" target="posts" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" value="publishes via" edge="1" parent="1" source="composer" target="posts" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" value="creates" edge="1" parent="1" source="composer" target="model" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" value="queries" edge="1" parent="1" source="explore" target="places" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" value="schedules visit reminder" edge="1" parent="1" source="explore" target="notify" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5" value="caches via" edge="1" parent="1" source="posts" target="local" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6" value="streams" edge="1" parent="1" source="posts" target="model" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge7" value="decodes" edge="1" parent="1" source="places" target="venue" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;html=1;rounded=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Sign in and publish a review">
+    <mxGraphModel grid="1" page="1" pageWidth="1200" pageHeight="850">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="actor0" value="Diner" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="45" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line0" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127" y="90" as="sourcePoint" />
+            <mxPoint x="127" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor1" value="Flutter UI" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="247" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line1" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="90" as="sourcePoint" />
+            <mxPoint x="329" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor2" value="Firebase Auth" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="449" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line2" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="531" y="90" as="sourcePoint" />
+            <mxPoint x="531" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor3" value="PostService" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="651" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line3" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="90" as="sourcePoint" />
+            <mxPoint x="733" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor4" value="Firestore" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="853" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line4" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="935" y="90" as="sourcePoint" />
+            <mxPoint x="935" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor5" value="LocalStore" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="1055" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line5" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1137" y="90" as="sourcePoint" />
+            <mxPoint x="1137" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message0" value="Submit sign-in" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127" y="135" as="sourcePoint" />
+            <mxPoint x="329" y="135" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message1" value="Authenticate" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="183" as="sourcePoint" />
+            <mxPoint x="531" y="183" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message2" value="Authenticated user" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="531" y="231" as="sourcePoint" />
+            <mxPoint x="329" y="231" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message3" value="Initialize feed" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="279" as="sourcePoint" />
+            <mxPoint x="733" y="279" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message4" value="Load cached reviews" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="327" as="sourcePoint" />
+            <mxPoint x="1137" y="327" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message5" value="Subscribe to posts" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="375" as="sourcePoint" />
+            <mxPoint x="935" y="375" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message6" value="Enter review, stars, date and optional photo" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127" y="423" as="sourcePoint" />
+            <mxPoint x="329" y="423" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message7" value="Publish validated review" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="471" as="sourcePoint" />
+            <mxPoint x="733" y="471" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message8" value="Create review with authenticated UID" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="519" as="sourcePoint" />
+            <mxPoint x="935" y="519" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message9" value="Stream updated posts" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="935" y="567" as="sourcePoint" />
+            <mxPoint x="733" y="567" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message10" value="Persist latest reviews" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="615" as="sourcePoint" />
+            <mxPoint x="1137" y="615" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message11" value="Refresh timeline" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="663" as="sourcePoint" />
+            <mxPoint x="329" y="663" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Find a restaurant">
+    <mxGraphModel grid="1" page="1" pageWidth="1200" pageHeight="850">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="actor0" value="Diner" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="45" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line0" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127" y="90" as="sourcePoint" />
+            <mxPoint x="127" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor1" value="Explore" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="247" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line1" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="90" as="sourcePoint" />
+            <mxPoint x="329" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor2" value="Firebase Auth" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="449" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line2" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="531" y="90" as="sourcePoint" />
+            <mxPoint x="531" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor3" value="Places service" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="651" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line3" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="90" as="sourcePoint" />
+            <mxPoint x="733" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor4" value="Google APIs" vertex="1" parent="1" style="rounded=1;html=1;fillColor=#fff2df;strokeColor=#b45e39;">
+          <mxGeometry x="853" y="55" width="165" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="line4" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#666666;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="935" y="90" as="sourcePoint" />
+            <mxPoint x="935" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message0" value="Search by area or use current location" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127" y="135" as="sourcePoint" />
+            <mxPoint x="329" y="135" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message1" value="Get ID token" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="183" as="sourcePoint" />
+            <mxPoint x="531" y="183" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message2" value="ID token" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="531" y="231" as="sourcePoint" />
+            <mxPoint x="329" y="231" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message3" value="GET /places with token and query" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="279" as="sourcePoint" />
+            <mxPoint x="733" y="279" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message4" value="Verify token" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="327" as="sourcePoint" />
+            <mxPoint x="531" y="327" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message5" value="Geocode area if selected" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="375" as="sourcePoint" />
+            <mxPoint x="935" y="375" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message6" value="Search for restaurants" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="423" as="sourcePoint" />
+            <mxPoint x="935" y="423" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message7" value="Place IDs, names, addresses, coordinates and hours" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="935" y="471" as="sourcePoint" />
+            <mxPoint x="733" y="471" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message8" value="Return venue list" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="733" y="519" as="sourcePoint" />
+            <mxPoint x="329" y="519" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="message9" value="Show map pins and linked reviews" edge="1" parent="1" style="endArrow=block;html=1;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329" y="567" as="sourcePoint" />
+            <mxPoint x="127" y="567" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
