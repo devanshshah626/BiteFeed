@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "564533196848",
+    "project_id": "bitefeed-dev",
+    "storage_bucket": "bitefeed-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:564533196848:android:413212c238438cd2e8d5f5",
+        "android_client_info": {
+          "package_name": "com.bitefeed.bite_feed"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADt671dgCeXXytAa8duwBKsT3LJZqex2w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
