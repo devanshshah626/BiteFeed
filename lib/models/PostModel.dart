@@ -6,6 +6,7 @@ class PostModel {
   String userName;
   String restaurant;
   String postBody;
+  int rating;
 
   PostModel({
     required this.likes,
@@ -15,5 +16,6 @@ class PostModel {
     required this.userName,
     required this.restaurant,
     required this.postBody,
+    this.rating = 5,
   });
 }

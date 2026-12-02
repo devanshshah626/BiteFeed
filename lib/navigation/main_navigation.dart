@@ -1,10 +1,11 @@
 import 'package:bite_feed/views/feed/widgets/FeedPage.dart';
+import 'package:bite_feed/views/map/MapPage.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bite_feed/views/map/MapPage.dart';
 
-import '../views/profile/ProfilePage.dart';
 import '../views/auth/login_view.dart';
+import '../views/composer/review_composer_modal.dart';
+import '../views/profile/ProfilePage.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/login',
@@ -40,19 +41,11 @@ class MainNavigationPage extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) {
-        return const SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: SizedBox(
-              height: 300,
-              child: Center(
-                child: Text('Review Composer', style: TextStyle(fontSize: 22)),
-              ),
-            ),
-          ),
-        );
-      },
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => const ReviewComposerModal(),
     );
   }
 

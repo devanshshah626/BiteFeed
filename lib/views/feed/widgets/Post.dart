@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../models/PostModel.dart';
+import '../../profile/widgets/StarRatingWidget.dart';
 
 class Post extends StatefulWidget {
-
   final PostModel data;
 
   const Post({
     super.key,
-    required this.data
+    required this.data,
   });
 
   @override
   State<Post> createState() => _PostState();
-
 }
 
 class _PostState extends State<Post> {
-
   late int _likes;
   late bool _isSaved;
   late bool _isLiked;
@@ -25,6 +23,7 @@ class _PostState extends State<Post> {
   late String _userName;
   late String _restaurant;
   late String _postBody;
+  late int _rating;
 
   @override
   void initState() {
@@ -36,26 +35,22 @@ class _PostState extends State<Post> {
     _userName = widget.data.userName;
     _postBody = widget.data.postBody;
     _restaurant = widget.data.restaurant;
-
-
+    _rating = widget.data.rating;
   }
 
-  void ToggleLiked(){
+  void toggleLiked() {
     setState(() {
-      if (_isLiked){
+      if (_isLiked) {
         _likes--;
         _isLiked = false;
-      }
-
-      else {
+      } else {
         _likes++;
         _isLiked = true;
       }
     });
-
   }
 
-  void ToggleSaved() {
+  void toggleSaved() {
     setState(() {
       _isSaved = !_isSaved;
     });
@@ -66,106 +61,75 @@ class _PostState extends State<Post> {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 10.0),
       elevation: 1,
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.all(10.0),
             child: Row(
-
               children: [
-                // user profile picture
                 const CircleAvatar(
                   radius: 25,
                   backgroundColor: Colors.grey,
-                  // TODO: replace Icon with actual user photo
                   child: Icon(Icons.person, color: Colors.white),
                 ),
-
                 const SizedBox(width: 10),
-
                 Expanded(
                   child: Row(
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Username
                           Text(
                             _userName,
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-
-                          // Restaurant Name
                           Text(
                             _restaurant,
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            style: const TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                         ],
                       ),
-
-                      //TODO: add star ratings.
-                      Spacer(),
-                      Text(
-                        'Rating Number - Food type ',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
+                      const Spacer(),
+                      StarRatingWidget(rating: _rating, size: 18),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-
           Container(
             width: double.infinity,
             height: 400,
             color: Colors.grey[300],
             child: const Center(
-              // TODO: Fill this with image of post, consider adding slides
+              child: Icon(Icons.fastfood_outlined, size: 48, color: Colors.grey),
             ),
           ),
-
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.black, fontSize: 14),
-                    children: [
-                      TextSpan(
-                        text: _postBody,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 2),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+            child: Text(
+              _postBody,
+              style: const TextStyle(color: Colors.black, fontSize: 14),
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5.0),
             child: Row(
               children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.black, fontSize: 14),
-                    children: [
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Icon(
-                          Icons.calendar_today_outlined,
-                          color: Colors.black,
-                          size: 24.0,
-                        ),
-                      ),
-                      TextSpan(text: _reviewDate ),
-                    ],
-                  ),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      color: Colors.black,
+                      size: 20.0,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _reviewDate,
+                      style: const TextStyle(color: Colors.black, fontSize: 14),
+                    ),
+                  ],
                 ),
                 const Spacer(),
                 IconButton(
@@ -173,24 +137,21 @@ class _PostState extends State<Post> {
                     _isLiked ? Icons.favorite : Icons.favorite_border,
                     color: _isLiked ? Colors.deepOrangeAccent : Colors.black,
                   ),
-                  onPressed: ToggleLiked,
+                  onPressed: toggleLiked,
                 ),
-
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.deepOrangeAccent, fontSize: 14),
-                    children: [
-                      TextSpan(text: _likes.toString()),
-                    ],
+                Text(
+                  _likes.toString(),
+                  style: const TextStyle(
+                    color: Colors.deepOrangeAccent,
+                    fontSize: 14,
                   ),
                 ),
-
                 IconButton(
                   icon: Icon(
                     _isSaved ? Icons.bookmark : Icons.bookmark_border,
                     color: _isSaved ? Colors.deepOrangeAccent : Colors.black,
                   ),
-                  onPressed: ToggleSaved,
+                  onPressed: toggleSaved,
                 ),
               ],
             ),
