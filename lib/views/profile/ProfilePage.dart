@@ -1,8 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
 import 'package:bite_feed/services/notification_service.dart';
+import 'package:bite_feed/services/user_service.dart';
+import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -12,13 +11,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  // Replace with FirebaseAuth.instance.currentUser?.uid once auth is wired
-  static const String _userId = 's8c30WICuG5sjuCDm3Ka';
-
-  final _firestore = FirebaseFirestore.instance;
-
-  DocumentReference get _userDoc =>
-      _firestore.collection('users').doc(_userId);
+  final UserService _userService = UserService();
 
   void _showEditProfileDialog(String currentName, String currentBio) {
     final nameController = TextEditingController(text: currentName);
@@ -51,13 +44,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             ElevatedButton(
               onPressed: () async {
-                final newName = nameController.text.trim();
-                final newBio = bioController.text.trim();
-
-                await _userDoc.set({
-                  'username': newName,
-                  'bio': newBio,
-                }, SetOptions(merge: true));
+                await _userService.updateUserProfile(
+                  username: nameController.text,
+                  bio: bioController.text,
+                );
 
                 if (!context.mounted) return;
                 Navigator.pop(context);
@@ -81,23 +71,12 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  String _formatDate(dynamic rawDate) {
-    if (rawDate is Timestamp) {
-      return DateFormat('MMM d, yyyy').format(rawDate.toDate());
-    }
-    if (rawDate is String && rawDate.isNotEmpty) {
-      return rawDate;
-    }
-    return 'Recent';
-  }
-
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _userDoc.snapshots(),
+    return StreamBuilder<UserDataMap>(
+      stream: _userService.getUserProfileStream(),
       builder: (context, userSnapshot) {
-        final userData =
-            (userSnapshot.data?.data() as Map<String, dynamic>?) ?? {};
+        final userData = userSnapshot.data ?? {};
         final rawUsername = (userData['username'] ?? '').toString().trim();
         final username = rawUsername.isNotEmpty ? rawUsername : 'Devansh Shah';
         final handle = (userData['handle'] ??
@@ -107,18 +86,15 @@ class _ProfilePageState extends State<ProfilePage> {
                 'CS student & foodie exploring the best spots in the GTA.')
             .toString();
 
-        return StreamBuilder<QuerySnapshot>(
-          stream: _firestore
-              .collection('reviews')
-              .orderBy('createdAt', descending: true)
-              .snapshots(),
+        return StreamBuilder<List<UserDataMap>>(
+          stream: _userService.getUserReviewsStream(),
           builder: (context, reviewsSnapshot) {
-            final reviewDocs = reviewsSnapshot.data?.docs ?? [];
+            final reviews = reviewsSnapshot.data ?? [];
 
-            return StreamBuilder<QuerySnapshot>(
-              stream: _userDoc.collection('favouritedPosts').snapshots(),
+            return StreamBuilder<List<UserDataMap>>(
+              stream: _userService.getSavedSpotsStream(),
               builder: (context, savedSnapshot) {
-                final savedDocs = savedSnapshot.data?.docs ?? [];
+                final savedSpots = savedSnapshot.data ?? [];
 
                 return DefaultTabController(
                   length: 2,
@@ -176,11 +152,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                           MainAxisAlignment.spaceAround,
                                       children: [
                                         _buildStatColumn(
-                                          reviewDocs.length.toString(),
+                                          reviews.length.toString(),
                                           'Reviews',
                                         ),
                                         _buildStatColumn(
-                                          savedDocs.length.toString(),
+                                          savedSpots.length.toString(),
                                           'Saved',
                                         ),
                                         _buildStatColumn(
@@ -239,7 +215,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           child: TabBarView(
                             children: [
                               // Tab 1: Firestore Reviews
-                              reviewDocs.isEmpty
+                              reviews.isEmpty
                                   ? const Center(
                                       child: Text(
                                         'No reviews yet. Tap + to post your first bite!',
@@ -248,11 +224,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                     )
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(12),
-                                      itemCount: reviewDocs.length,
+                                      itemCount: reviews.length,
                                       itemBuilder: (context, index) {
-                                        final item = (reviewDocs[index].data()
-                                                as Map<String, dynamic>?) ??
-                                            {};
+                                        final item = reviews[index];
                                         final rating = (item['rating'] is int)
                                             ? item['rating'] as int
                                             : 5;
@@ -300,7 +274,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                                       ],
                                                     ),
                                                     Text(
-                                                      _formatDate(
+                                                      _userService.formatDate(
                                                         item['reviewDate'],
                                                       ),
                                                       style: const TextStyle(
@@ -348,7 +322,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                     ),
 
                               // Tab 2: Firestore Favourited Posts
-                              savedDocs.isEmpty
+                              savedSpots.isEmpty
                                   ? const Center(
                                       child: Text(
                                         'No saved spots yet.',
@@ -357,11 +331,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                     )
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(12),
-                                      itemCount: savedDocs.length,
+                                      itemCount: savedSpots.length,
                                       itemBuilder: (context, index) {
-                                        final spot = (savedDocs[index].data()
-                                                as Map<String, dynamic>?) ??
-                                            {};
+                                        final spot = savedSpots[index];
                                         return Card(
                                           margin: const EdgeInsets.only(
                                             bottom: 10,
