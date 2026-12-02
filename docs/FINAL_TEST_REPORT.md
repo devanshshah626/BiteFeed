@@ -13,7 +13,7 @@
 | Database | Firestore rules accepted a valid review and rejected a 251-character body and a zero-star rating. | Passed. |
 | Places API | Node tests exercised token checks, CORS preflight, bad coordinates, restaurant text and nearby search, geocoding, and place details. Google responses were stubbed. | Passed. |
 | Backend container | Docker image built using the Cloud session CA. The running container returned HTTP 200 for health and HTTP 401 for an unauthenticated Places request. | Passed. |
-| Offline data | Flutter widget tests recreated the demo session and recovered the stored review and bookmark through Shared Preferences. | Passed. Native SQLite requires a device run. |
+| Offline data | Widget tests recovered a saved review and bookmark after recreating the session. Chromium searched for a sample venue, saved it, posted a venue review, and recovered both items after reloading with external requests blocked. | Passed. The local web server remained reachable. Native SQLite requires a device run. |
 | Performance | A warmed local Docker service handled 50 sequential health requests. Cold Chromium launch reached the demo feed in about 1.6 seconds on the test machine. | Local health latency was 1.14 ms median and 10.04 ms p95. This did not measure Google API or Cloud Run latency. |
 
 ## Production and device acceptance
