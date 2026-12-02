@@ -78,7 +78,7 @@ class _ProfilePageState extends State<ProfilePage> {
       builder: (context, userSnapshot) {
         final userData = userSnapshot.data ?? {};
         final rawUsername = (userData['username'] ?? '').toString().trim();
-        final username = rawUsername.isNotEmpty ? rawUsername : 'Devansh Shah';
+        final username = rawUsername.isNotEmpty ? rawUsername : 'User';
         final handle = (userData['handle'] ??
                 '@${username.toLowerCase().replaceAll(' ', '_')}')
             .toString();
