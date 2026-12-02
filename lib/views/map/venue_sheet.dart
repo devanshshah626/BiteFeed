@@ -86,7 +86,7 @@ class _VenueSheetState extends State<_VenueSheet> {
                     context: context,
                     builder: (_) => Composer(store: store, venue: venue),
                   ),
-                  child: const Text('Write review'),
+                  child: const Text('Review this place'),
                 ),
                 OutlinedButton(
                   onPressed: _busy

@@ -54,4 +54,3 @@ app.*.map.json
 /firebase-config.local.json
 # FlutterFire generated options
 firebase_options.dart
-
