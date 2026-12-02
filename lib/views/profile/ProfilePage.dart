@@ -53,7 +53,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Profile updated in Firebase!'),
+                    content: Text('Profile updated!'),
                     duration: Duration(seconds: 3),
                   ),
                 );
@@ -82,10 +82,7 @@ class _ProfilePageState extends State<ProfilePage> {
         final handle = (userData['handle'] ??
                 '@${username.toLowerCase().replaceAll(' ', '_')}')
             .toString();
-        final bio = (userData['bio'] ??
-                'CS student & foodie exploring the best spots in the GTA.')
-            .toString();
-
+        final bio = (userData['bio'] ?? 'No bio yet.').toString();
         return StreamBuilder<List<UserDataMap>>(
           stream: _userService.getUserReviewsStream(),
           builder: (context, reviewsSnapshot) {
