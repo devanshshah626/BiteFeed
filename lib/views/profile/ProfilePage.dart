@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bite_feed/repositories/auth_repository.dart';
 import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
 // Notification service
 import 'package:bite_feed/services/notification_service.dart';
@@ -140,6 +141,22 @@ class _ProfilePageState extends State {
               icon: const Icon(Icons.edit_outlined, color: Colors.black87),
               onPressed: _showEditProfileDialog,
               tooltip: 'Edit Profile',
+            ),
+            IconButton(
+              icon: const Icon(Icons.logout, color: Colors.black87),
+              tooltip: 'Sign out',
+              onPressed: () async {
+                try {
+                  await AuthRepository().signOut();
+                } catch (_) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Could not sign out. Try again.'),
+                    ),
+                  );
+                }
+              },
             ),
           ],
         ),
