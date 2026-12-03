@@ -17,6 +17,8 @@ class FeedPage extends StatelessWidget {
       userName: "AlexEatsWorld",
       restaurant: "The Golden Noodle",
       postBody: "Hands down the best spicy miso ramen in the city! The broth was rich and the chashu pork melted in my mouth. 10/10 will come back.",
+      rating: 2.5,
+      postDate: DateTime.now().subtract(Duration(hours: 2))
     ),
     PostModel(
       likes: 128,
@@ -26,6 +28,8 @@ class FeedPage extends StatelessWidget {
       userName: "Sarah_Connoisseur",
       restaurant: "Le Petit Bistro",
       postBody: "Tried their tasting menu tonight. The duck confit was perfectly crisp, but the service was a bit slow for a Tuesday night.",
+        rating: 2.5,
+        postDate: DateTime.now().subtract(Duration(hours: 2))
     ),
     PostModel(
       likes: 0,
@@ -35,6 +39,8 @@ class FeedPage extends StatelessWidget {
       userName: "BurgerBoss",
       restaurant: "Smashed & Stacked",
       postBody: "Decent smash burgers, but nothing groundbreaking. Truffle fries are definitely worth ordering though!",
+        rating: 2.5,
+        postDate: DateTime.now().subtract(Duration(hours: 2))
     ),
     PostModel(
       likes: 256,
@@ -44,6 +50,8 @@ class FeedPage extends StatelessWidget {
       userName: "CafeCaffeine",
       restaurant: "Roast & Brew Co.",
       postBody: "Found my new favorite remote work spot. Incredible oat milk lattes and the lavender croissants are to die for. ☕✨",
+        rating: 2.5,
+        postDate: DateTime.now().subtract(Duration(hours: 2))
     ),
   ];
 
