@@ -45,6 +45,16 @@ android {
 kotlin {
     dependencies {
         coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+
+        // Import the Firebase BoM
+        implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+
+
+        // TODO: Add the dependencies for Firebase products you want to use
+        // When using the BoM, don't specify versions in Firebase dependencies
+        implementation("com.google.firebase:firebase-analytics")
+
+
     }
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
@@ -54,3 +64,5 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+

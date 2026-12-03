@@ -11,7 +11,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
-
+android/app/google-services.json
 # IntelliJ related
 *.iml
 *.ipr
@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+#firebase options
+firebase_options.dart
+
