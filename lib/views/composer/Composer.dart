@@ -23,6 +23,7 @@ class _ComposerState extends State<Composer> {
   double _rating = 1;
   final PostService postService = PostService();
 
+
   @override
   void dispose() {
     _restaurantTitleController.dispose();
@@ -46,19 +47,19 @@ class _ComposerState extends State<Composer> {
     }
   }
 
-  Future<void> _createPost() async {
+  Future<void> _createPost() async{
+
     PostModel newPost = PostModel(
-      likes: 0,
-      isLiked: false, // need to change this
-      isSaved: false, // need to change this
-      postDate: DateTime.now().toUtc(), // date post was made, utc everything to get rid of timezone diff, if any
-      //DateTime.parse throws a fit when using slashes, replace with - to parse
-      reviewDate: DateTime.parse(_dateController.text.replaceAll('/', '-')),
-      rating: _rating,
-      userName:
-          'static for now', //need a way to get current user ID instead of name
-      restaurant: _restaurantTitleController.text,
-      postBody: _reviewBodyController.text,
+        likes: 0,
+        isLiked: false, // need to change this
+        isSaved: false, // need to change this
+        postDate: DateTime.now().toUtc(),// date post was made, utc everything to get rid of timezone diff, if any
+        //DateTime.parse throws a fit when using slashes, replace with - to parse
+        reviewDate: DateTime.parse(_dateController.text.replaceAll('/', '-')),
+        rating: _rating,
+        userName: 'static for now', //need a way to get current user ID instead of name
+        restaurant: _restaurantTitleController.text,
+        postBody: _reviewBodyController.text
     );
 
     postService.createPost(newPost);
@@ -84,9 +85,8 @@ class _ComposerState extends State<Composer> {
                     labelText: 'What restaurant are you reviewing?',
                   ),
                   textInputAction: TextInputAction.next,
-                  validator: (value) => (value == null || value.isEmpty)
-                      ? 'Select a Valid Restaurant'
-                      : null,
+                  validator: (value) =>
+                  (value == null || value.isEmpty) ? 'Select a Valid Restaurant' : null,
                 ),
 
                 const SizedBox(height: 16),
@@ -97,12 +97,11 @@ class _ComposerState extends State<Composer> {
                   decoration: const InputDecoration(
                     labelText: 'Write your review',
                     alignLabelWithHint: true,
-                    border: OutlineInputBorder(),
+                    border: OutlineInputBorder()
                   ),
                   textInputAction: TextInputAction.next,
-                  validator: (value) => (value == null || value.isEmpty)
-                      ? 'Please Add a Description'
-                      : null,
+                  validator: (value) =>
+                  (value == null || value.isEmpty) ? 'Please Add a Description' : null,
                 ),
 
                 const SizedBox(height: 16),
@@ -116,9 +115,8 @@ class _ComposerState extends State<Composer> {
                     border: OutlineInputBorder(),
                     suffixIcon: Icon(Icons.calendar_today),
                   ),
-                  validator: (value) => (value == null || value.isEmpty)
-                      ? 'Please Select a Date'
-                      : null,
+                  validator: (value) =>
+                  (value == null || value.isEmpty) ? 'Please Select a Date' : null,
                 ),
 
                 SizedBox(height: 32),
@@ -129,21 +127,23 @@ class _ComposerState extends State<Composer> {
                   direction: Axis.horizontal,
                   itemCount: 5,
                   itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  itemBuilder: (context, _) =>
-                      const Icon(Icons.star, color: Colors.orangeAccent),
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: Colors.orangeAccent,
+                  ),
                   onRatingUpdate: (rating) {
                     _rating = rating;
                   },
                 ),
 
                 FilledButton(
-                  onPressed: _createPost,
-                  child: const Text('Post Review'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.deepOrangeAccent,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
+                    onPressed: _createPost,
+                    child: const Text('Post Review'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.deepOrangeAccent,
+                      foregroundColor: Colors.white
+                    ),
+                )
               ],
             ),
           ),

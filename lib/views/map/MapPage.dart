@@ -1,4 +1,5 @@
 
+import 'package:bite_feed/views/map/MapComponent.dart';
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 class MapPage extends StatefulWidget {
@@ -15,27 +16,7 @@ class _MapPageState extends State<MapPage> {
       body: Stack(
         children: [
           //Map component
-          MapLibreMap(
-            initialCameraPosition: const CameraPosition(
-              target: LatLng(43.653226, -79.383184),
-              zoom: 15,
-            ),
-
-            styleString: 'https://tiles.openfreemap.org/styles/liberty',
-            //TEST LOG
-            // onMapCreated: (controller) {
-            //   debugPrint('MAP CREATED');
-            // },
-            //
-            // onStyleLoadedCallback: () {
-            //   debugPrint('MAP STYLE LOADED');
-            // },
-            //
-            // onMapClick: (point, coordinates) {
-            //   debugPrint('MAP CLICKED: $coordinates');
-            // },
-          ),
-
+          MapComponent(),
           // Search Bar component
           SafeArea(
             child: Padding(
