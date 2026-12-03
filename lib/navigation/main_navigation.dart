@@ -1,3 +1,4 @@
+import 'package:bite_feed/views/composer/Composer.dart';
 import 'package:bite_feed/views/feed/widgets/FeedPage.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -36,32 +37,20 @@ class MainNavigationPage extends StatelessWidget {
 
   const MainNavigationPage({super.key, required this.navigationShell});
 
-  void _showReviewComposer(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) {
-        return const SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: SizedBox(
-              height: 300,
-              child: Center(
-                child: Text('Review Composer', style: TextStyle(fontSize: 22)),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _showReviewComposer(context),
+        onPressed: () {
+          showDialog(
+            context: context,
+            builder: (BuildContext) {
+              return Composer();
+            },
+          );
+        },
+
         child: const Icon(Icons.add),
       ),
       bottomNavigationBar: NavigationBar(
