@@ -1,6 +1,9 @@
+import 'package:bite_feed/services/post_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../models/PostModel.dart';
+import '../../../services/user_service.dart';
+
 
 class Post extends StatefulWidget {
 
@@ -25,22 +28,45 @@ class _PostState extends State<Post> {
   late String _userName;
   late String _restaurant;
   late String _postBody;
+  late UserService _userService;
+  late String _postId;
 
   @override
   void initState() {
     super.initState();
+    _userService = UserService();
     _likes = widget.data.likes;
-    _isSaved = widget.data.isSaved;
-    _isLiked = widget.data.isLiked;
     _reviewDate = DateFormat('MMM dd, yyyy').format(widget.data.reviewDate);
     _userName = widget.data.userName;
     _postBody = widget.data.postBody;
     _restaurant = widget.data.restaurant;
-
+    _postId = widget.data.postId;
+    //give defaults, then go get the real values
+    _isSaved = false;
+    _isLiked = false;
+    _loadPostStatus();
 
   }
 
+  Future<void> _loadPostStatus() async {
+    final results = await Future.wait([
+      _userService.isFavourited(widget.data.postId),
+      _userService.isLiked(widget.data.postId),
+    ]);
+
+    if (!mounted) return;
+
+    setState(() {
+      _isSaved = results[0];
+      _isLiked = results[1];
+    });
+  }
+
+
+
   void ToggleLiked(){
+    // hard coded id for now, change with model
+    _userService.toggleLike(_postId);
     setState(() {
       if (_isLiked){
         _likes--;
@@ -56,6 +82,7 @@ class _PostState extends State<Post> {
   }
 
   void ToggleSaved() {
+    _userService.toggleFavourite(_postId);
     setState(() {
       _isSaved = !_isSaved;
     });
