@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/post_model.dart';
+import '../models/review_comment.dart';
+import '../models/venue.dart';
 import 'local_store.dart';
 
 class PostService extends ChangeNotifier {
@@ -24,7 +26,15 @@ class PostService extends ChangeNotifier {
   DocumentReference<Map<String, dynamic>> get _user =>
       FirebaseFirestore.instance.collection('users').doc(userId);
 
+  CollectionReference<Map<String, dynamic>> get _venues =>
+      FirebaseFirestore.instance.collection('communityVenues');
+
   List<PostModel> posts = const [];
+  List<Venue> communityVenues = const [];
+  final _comments = <String, List<ReviewComment>>{};
+  int newReviews = 0;
+  DateTime? _newestLiveReview;
+  Set<String>? _seenLiveReviews;
   Set<String> liked = {}, saved = {}, following = {};
   Map<String, String> savedNames = {};
   bool ready = false;
@@ -42,6 +52,25 @@ class PostService extends ChangeNotifier {
       saved = Set<String>.from(state['saved'] ?? []);
       savedNames = Map<String, String>.from(state['savedNames'] ?? {});
       following = Set<String>.from(state['following'] ?? []);
+      if (!cloud) {
+        final comments =
+            jsonDecode(await _local.read('comments:$userId') ?? '{}') as Map;
+        for (final entry in comments.entries) {
+          _comments[entry.key as String] = (entry.value as List)
+              .map(
+                (row) => ReviewComment.fromJson(
+                  Map<String, dynamic>.from(row as Map),
+                ),
+              )
+              .toList();
+        }
+      }
+      communityVenues =
+          (jsonDecode(await _local.read('venues:$userId') ?? '[]') as List)
+              .map(
+                (row) => Venue.fromJson(Map<String, dynamic>.from(row as Map)),
+              )
+              .toList();
       final cached = await _local.read('posts:$userId');
       if (cached != null) {
         posts = (jsonDecode(cached) as List)
@@ -66,7 +95,7 @@ class PostService extends ChangeNotifier {
       _posts
           .orderBy('postDate', descending: true)
           .limit(50)
-          .snapshots()
+          .snapshots(includeMetadataChanges: true)
           .listen(
             (snapshot) {
               if (snapshot.metadata.isFromCache && snapshot.docs.isEmpty) {
@@ -82,6 +111,26 @@ class PostService extends ChangeNotifier {
                 }
                 return PostModel.fromJson(doc.id, data);
               }).toList()..sort((a, b) => b.postDate.compareTo(a.postDate));
+              if (!snapshot.metadata.isFromCache &&
+                  !snapshot.metadata.hasPendingWrites) {
+                final seen = _seenLiveReviews;
+                if (seen != null) {
+                  final previousNewest =
+                      _newestLiveReview ??
+                      DateTime.fromMillisecondsSinceEpoch(0);
+                  newReviews += posts
+                      .where(
+                        (post) =>
+                            !seen.contains(post.id) &&
+                            post.userId != userId &&
+                            post.postDate.isAfter(previousNewest),
+                      )
+                      .length;
+                }
+                _seenLiveReviews = posts.map((post) => post.id).toSet();
+                _newestLiveReview =
+                    posts.firstOrNull?.postDate ?? _newestLiveReview;
+              }
               error = null;
               notifyListeners();
               unawaited(_savePosts().catchError((Object _) {}));
@@ -91,6 +140,25 @@ class PostService extends ChangeNotifier {
               notifyListeners();
             },
           ),
+    );
+    _subscriptions.add(
+      _venues
+          .orderBy('name')
+          .limit(200)
+          .snapshots(includeMetadataChanges: true)
+          .listen((snapshot) {
+            if (snapshot.metadata.isFromCache && snapshot.docs.isEmpty) return;
+            communityVenues = snapshot.docs
+                .map(
+                  (doc) => Venue.fromJson({
+                    ...doc.data(),
+                    'id': 'community:${doc.id}',
+                  }),
+                )
+                .toList();
+            notifyListeners();
+            unawaited(_saveVenues().catchError((Object _) {}));
+          }, onError: (Object _) {}),
     );
     _subscriptions.add(
       _user.snapshots(includeMetadataChanges: true).listen((snapshot) {
@@ -118,6 +186,103 @@ class PostService extends ChangeNotifier {
         unawaited(_saveState().catchError((Object _) {}));
       }, onError: (Object _) {}),
     );
+  }
+
+  void dismissFeedUpdate() {
+    newReviews = 0;
+    notifyListeners();
+  }
+
+  Future<void> _saveVenues() => _local.write(
+    'venues:$userId',
+    jsonEncode(communityVenues.map((venue) => venue.toJson()).toList()),
+  );
+
+  Future<Venue> addRestaurant(
+    String name,
+    String address,
+    double lat,
+    double lng,
+  ) async {
+    final id = cloud
+        ? _venues.doc().id
+        : DateTime.now().microsecondsSinceEpoch.toString();
+    final venue = Venue('community:$id', name, address, lat, lng);
+    if (cloud) {
+      await _venues.doc(id).set({
+        'name': name,
+        'address': address,
+        'lat': lat,
+        'lng': lng,
+        'ownerId': userId,
+      });
+    } else {
+      final previous = communityVenues;
+      communityVenues = [...communityVenues, venue];
+      try {
+        await _saveVenues();
+      } catch (_) {
+        communityVenues = previous;
+        rethrow;
+      }
+      if (!_disposed) notifyListeners();
+    }
+    return venue;
+  }
+
+  Future<Venue> restaurantDetails(String id) async {
+    final cached = communityVenues.where((venue) => venue.id == id).firstOrNull;
+    if (cached != null) return cached;
+    final doc = await _venues.doc(id.substring('community:'.length)).get();
+    return Venue.fromJson({...doc.data()!, 'id': id});
+  }
+
+  List<ReviewComment> localComments(String postId) =>
+      _comments[postId] ?? const [];
+
+  Stream<List<ReviewComment>>? commentsFor(String postId) => cloud
+      ? _posts
+            .doc(postId)
+            .collection('comments')
+            .orderBy('createdAt', descending: true)
+            .limit(50)
+            .snapshots()
+            .map(
+              (snapshot) => snapshot.docs.reversed
+                  .map((doc) => ReviewComment.fromJson(doc.data()))
+                  .toList(),
+            )
+      : null;
+
+  Future<void> addComment(String postId, String body) async {
+    final comment = ReviewComment(userName, body);
+    if (cloud) {
+      await _posts.doc(postId).collection('comments').add({
+        ...comment.toJson(),
+        'authorId': userId,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } else {
+      final previous = localComments(postId);
+      _comments[postId] = [...previous, comment];
+      try {
+        await _local.write(
+          'comments:$userId',
+          jsonEncode(
+            _comments.map(
+              (id, comments) => MapEntry(
+                id,
+                comments.map((comment) => comment.toJson()).toList(),
+              ),
+            ),
+          ),
+        );
+      } catch (_) {
+        _comments[postId] = previous;
+        rethrow;
+      }
+      if (!_disposed) notifyListeners();
+    }
   }
 
   Future<void> updateProfile(String name, String description) async {

@@ -25,6 +25,8 @@ class _MapPageState extends State<MapPage> {
   LatLng _center = _toronto;
   List<Venue> _venues = const [];
   bool _loading = false;
+  bool _adding = false;
+  String _submittedQuery = '';
   bool _area = false;
   int _request = 0;
   String? _status;
@@ -54,6 +56,7 @@ class _MapPageState extends State<MapPage> {
     final query = value.trim();
     setState(() {
       _loading = true;
+      _submittedQuery = query.toLowerCase();
       _status = null;
     });
     try {
@@ -146,143 +149,242 @@ class _MapPageState extends State<MapPage> {
 
   void _open(Venue venue) => showVenue(context, widget.store, venue);
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Explore')),
-    body: Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 12, 12),
-          child: Row(
+  Future<void> _addRestaurant() async {
+    final point = _center;
+    final fields = GlobalKey<FormState>();
+    var name = '';
+    var address = '';
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add restaurant at map center'),
+        scrollable: true,
+        content: Form(
+          key: fields,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _query,
-                  onSubmitted: _search,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    labelText: 'Restaurant or neighborhood',
-                    suffixIcon: IconButton(
-                      tooltip: 'Search',
-                      onPressed: () => _search(_query.text),
-                      icon: const Icon(Icons.search),
-                    ),
-                  ),
-                ),
+              Text(
+                '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}',
               ),
-              IconButton(
-                tooltip: 'Near me',
-                onPressed: _nearMe,
-                icon: const Icon(Icons.my_location),
+              const SizedBox(height: 12),
+              TextFormField(
+                maxLength: 120,
+                decoration: const InputDecoration(labelText: 'Restaurant name'),
+                onChanged: (value) => name = value.trim(),
+                validator: (_) => name.isEmpty ? 'Enter a name' : null,
+              ),
+              TextFormField(
+                maxLength: 250,
+                decoration: const InputDecoration(labelText: 'Street address'),
+                onChanged: (value) => address = value.trim(),
+                validator: (_) => address.isEmpty ? 'Enter an address' : null,
               ),
             ],
           ),
         ),
-        if (_live)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16),
-              child: FilterChip(
-                label: const Text('Search by address or area'),
-                selected: _area,
-                onSelected: (selected) => setState(() => _area = selected),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (fields.currentState!.validate()) Navigator.pop(context, true);
+            },
+            child: const Text('Add restaurant'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || submitted != true) return;
+    setState(() => _adding = true);
+    try {
+      final venue = await widget.store.addRestaurant(
+        name,
+        address,
+        point.latitude,
+        point.longitude,
+      );
+      if (!mounted) return;
+      _query.clear();
+      setState(() => _submittedQuery = '');
+      _open(venue);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not add the restaurant.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _adding = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.store,
+    builder: (context, _) {
+      final venues = [
+        ..._venues,
+        ...widget.store.communityVenues.where(
+          (venue) => '${venue.name} ${venue.address}'.toLowerCase().contains(
+            _submittedQuery,
+          ),
+        ),
+      ];
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Explore'),
+          actions: [
+            IconButton(
+              tooltip: 'Add a restaurant',
+              onPressed: widget.store.ready && !_adding ? _addRestaurant : null,
+              icon: const Icon(Icons.add_location_alt_outlined),
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _query,
+                      onSubmitted: _search,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        labelText: 'Restaurant or neighborhood',
+                        suffixIcon: IconButton(
+                          tooltip: 'Search',
+                          onPressed: () => _search(_query.text),
+                          icon: const Icon(Icons.search),
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Near me',
+                    onPressed: _nearMe,
+                    icon: const Icon(Icons.my_location),
+                  ),
+                ],
               ),
             ),
-          ),
-        if (_loading) const LinearProgressIndicator(),
-        if (_status case final status?) Text(status),
-        if (widget.store.cloud && !_live)
-          const Text('Showing the Whitby restaurant directory'),
-        Expanded(
-          flex: 3,
-          child: _live
-              ? google.GoogleMap(
-                  initialCameraPosition: google.CameraPosition(
-                    target: google.LatLng(_center.latitude, _center.longitude),
-                    zoom: 13,
+            if (_live)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: FilterChip(
+                    label: const Text('Search by address or area'),
+                    selected: _area,
+                    onSelected: (selected) => setState(() => _area = selected),
                   ),
-                  onMapCreated: (controller) => _googleMap = controller,
-                  onCameraMove: (position) => _center = LatLng(
-                    position.target.latitude,
-                    position.target.longitude,
-                  ),
-                  markers: _venues
-                      .map(
-                        (venue) => google.Marker(
-                          markerId: google.MarkerId(venue.id),
-                          position: google.LatLng(venue.lat, venue.lng),
-                          onTap: () => _open(venue),
+                ),
+              ),
+            if (_loading) const LinearProgressIndicator(),
+            if (_status case final status?) Text(status),
+            if (widget.store.cloud && !_live)
+              const Text('Showing the Whitby restaurant directory'),
+            Expanded(
+              flex: 3,
+              child: _live
+                  ? google.GoogleMap(
+                      initialCameraPosition: google.CameraPosition(
+                        target: google.LatLng(
+                          _center.latitude,
+                          _center.longitude,
                         ),
-                      )
-                      .toSet(),
-                )
-              : FlutterMap(
-                  mapController: _map,
-                  options: MapOptions(
-                    initialCenter: _center,
-                    initialZoom: 13,
-                    onPositionChanged: (camera, hasGesture) {
-                      if (hasGesture) _center = camera.center;
-                    },
-                  ),
-                  children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'com.bitefeed.bite_feed',
-                    ),
-                    MarkerLayer(
-                      markers: _venues
+                        zoom: 13,
+                      ),
+                      onMapCreated: (controller) => _googleMap = controller,
+                      onCameraMove: (position) => _center = LatLng(
+                        position.target.latitude,
+                        position.target.longitude,
+                      ),
+                      markers: venues
                           .map(
-                            (venue) => Marker(
-                              point: LatLng(venue.lat, venue.lng),
-                              width: 50,
-                              height: 50,
-                              child: IconButton(
-                                tooltip: venue.name,
-                                onPressed: () => _open(venue),
-                                icon: Icon(
-                                  Icons.location_on,
-                                  size: 34,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
+                            (venue) => google.Marker(
+                              markerId: google.MarkerId(venue.id),
+                              position: google.LatLng(venue.lat, venue.lng),
+                              onTap: () => _open(venue),
                             ),
                           )
-                          .toList(),
+                          .toSet(),
+                    )
+                  : FlutterMap(
+                      mapController: _map,
+                      options: MapOptions(
+                        initialCenter: _center,
+                        initialZoom: 13,
+                        onPositionChanged: (camera, hasGesture) {
+                          if (hasGesture) _center = camera.center;
+                        },
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate:
+                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'com.bitefeed.bite_feed',
+                        ),
+                        MarkerLayer(
+                          markers: venues
+                              .map(
+                                (venue) => Marker(
+                                  point: LatLng(venue.lat, venue.lng),
+                                  width: 50,
+                                  height: 50,
+                                  child: IconButton(
+                                    tooltip: venue.name,
+                                    onPressed: () => _open(venue),
+                                    icon: Icon(
+                                      Icons.location_on,
+                                      size: 34,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
+                                    ),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                        SimpleAttributionLayer.singleLink(
+                          text: '© OpenStreetMap contributors',
+                        ),
+                      ],
                     ),
-                    SimpleAttributionLayer.singleLink(
-                      text: '© OpenStreetMap contributors',
+            ),
+            Expanded(
+              flex: 2,
+              child: venues.isEmpty
+                  ? Center(
+                      child: Text(
+                        _loading
+                            ? 'Finding restaurants…'
+                            : 'No restaurants to show.',
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 68),
+                      itemCount: venues.length,
+                      itemBuilder: (context, index) {
+                        final venue = venues[index];
+                        return ListTile(
+                          leading: const Icon(Icons.restaurant_outlined),
+                          title: Text(venue.name),
+                          subtitle: Text(venue.address),
+                          onTap: () => _open(venue),
+                        );
+                      },
                     ),
-                  ],
-                ),
+            ),
+          ],
         ),
-        Expanded(
-          flex: 2,
-          child: _venues.isEmpty
-              ? Center(
-                  child: Text(
-                    _loading
-                        ? 'Finding restaurants…'
-                        : 'No restaurants to show.',
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 68),
-                  itemCount: _venues.length,
-                  itemBuilder: (context, index) {
-                    final venue = _venues[index];
-                    return ListTile(
-                      leading: const Icon(Icons.restaurant_outlined),
-                      title: Text(venue.name),
-                      subtitle: Text(venue.address),
-                      onTap: () => _open(venue),
-                    );
-                  },
-                ),
-        ),
-      ],
-    ),
+      );
+    },
   );
 }

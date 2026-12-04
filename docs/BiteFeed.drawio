@@ -14,7 +14,7 @@
         <mxCell id="explore" value="&lt;b&gt;MapPage&lt;/b&gt;&lt;hr&gt;PostService, PlacesService&lt;hr&gt;search(), nearMe()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
           <mxGeometry x="730" y="50" width="245" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="posts" value="&lt;b&gt;PostService&lt;/b&gt;&lt;hr&gt;posts, liked, saved, following&lt;hr&gt;initialize(), createPost(), toggleLike()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
+        <mxCell id="posts" value="&lt;b&gt;PostService&lt;/b&gt;&lt;hr&gt;posts, liked, saved, following&lt;hr&gt;initialize(), createPost(), toggleLike(), addComment(), addRestaurant()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">
           <mxGeometry x="50" y="260" width="245" height="100" as="geometry" />
         </mxCell>
         <mxCell id="model" value="&lt;b&gt;PostModel&lt;/b&gt;&lt;hr&gt;id, userId, placeId, rating, photo&lt;hr&gt;fromJson(), toJson()" vertex="1" parent="1" style="html=1;whiteSpace=wrap;fillColor=#fff2df;strokeColor=#b45e39;">

@@ -12,10 +12,16 @@ class SignedInApp extends StatefulWidget {
     super.key,
     required this.store,
     required this.theme,
+    required this.darkTheme,
+    required this.themeMode,
+    required this.onThemeChanged,
     required this.onSignOut,
   });
   final PostService store;
   final ThemeData theme;
+  final ThemeData darkTheme;
+  final ThemeMode themeMode;
+  final Future<void> Function(bool) onThemeChanged;
   final Future<void> Function() onSignOut;
 
   @override
@@ -81,6 +87,7 @@ class _SignedInAppState extends State<SignedInApp> {
                 builder: (_, _) => ProfilePage(
                   store: widget.store,
                   onSignOut: widget.onSignOut,
+                  onThemeChanged: (dark) => widget.onThemeChanged(dark),
                 ),
               ),
             ],
@@ -101,6 +108,8 @@ class _SignedInAppState extends State<SignedInApp> {
     title: 'BiteFeed',
     debugShowCheckedModeBanner: false,
     theme: widget.theme,
+    darkTheme: widget.darkTheme,
+    themeMode: widget.themeMode,
     routerConfig: _router,
   );
 }

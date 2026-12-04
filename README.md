@@ -13,6 +13,13 @@ flutter run -d chrome
 
 Choose **Try local demo**. Explore uses sample Toronto venues and an OpenStreetMap basemap. Reviews, follows, likes, and bookmarks persist on the device. Android and iOS use SQLite. The browser uses Shared Preferences. Map tiles require an internet connection. The demo has its own local identity and data.
 
+## Review and discovery features
+
+- Open **Comments** on a review to read or add a reply. Cloud sessions receive live replies from signed-in diners. Demo replies stay on the device.
+- In **Explore**, pan to a missing restaurant and use **Add a restaurant**. Enter its name and street address, then select **Review this place** from the new pin. Community locations are shared in cloud sessions and stay on the device in the demo.
+- The live feed shows a dismissible notice when a newer review from another diner arrives during your session.
+- In **Profile**, use the sun or moon button to switch between light and dark mode. The app remembers your choice on that device.
+
 ## Firebase setup
 
 1. Register a Firebase app for each target platform. Enable Email/Password and Google in Authentication. For Android Google sign-in, add the appropriate signing SHA fingerprints. For web, add the deployment host to Authentication's authorized domains. For iOS, configure the reversed OAuth client ID URL scheme for Google sign-in.

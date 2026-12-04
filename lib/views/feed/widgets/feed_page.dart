@@ -48,6 +48,20 @@ class _FeedPageState extends State<FeedPage> {
               ),
             if (store.error case final error?)
               Padding(padding: const EdgeInsets.all(8), child: Text(error)),
+            if (store.newReviews > 0)
+              ListTile(
+                leading: const Icon(Icons.notifications_outlined),
+                title: Text(
+                  store.newReviews == 1
+                      ? 'A new review was posted'
+                      : '${store.newReviews} new reviews were posted',
+                ),
+                trailing: IconButton(
+                  tooltip: 'Dismiss feed update',
+                  onPressed: store.dismissFeedUpdate,
+                  icon: const Icon(Icons.close),
+                ),
+              ),
             Expanded(
               child: store.ready
                   ? ReviewList(

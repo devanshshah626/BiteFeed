@@ -20,6 +20,13 @@
 
 The local integration preserves editable profiles and the existing Whitby directory. The updated Firestore emulator smoke test verifies profile creation, ownership, and the 200-character bio limit. The existing directory endpoint returned 98 venues in the format expected by the client.
 
+## Follow-up feature verification
+
+- A Flutter widget test posted a comment, relaunched the demo, and recovered the comment. It also switched to dark mode and confirmed the setting survived relaunch.
+- Firestore emulator tests accepted valid restaurant submissions and comments, rejected invalid coordinates and forged authorship, and verified authenticated comment reads.
+- A Chromium demo run created a restaurant, published a linked review, and found the restaurant and review again after reloading.
+- The web release build and existing API tests passed with the follow-up changes.
+
 ## Production and device acceptance
 
 These checks require a configured project or a native device.

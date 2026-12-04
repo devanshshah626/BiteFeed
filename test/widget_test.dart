@@ -58,4 +58,38 @@ void main() {
     expect(find.text('Golden Noodle'), findsOneWidget);
     expect(find.text('Petit Bistro'), findsNothing);
   }, variant: platform);
+  testWidgets('restores a comment and the dark theme after relaunch', (
+    tester,
+  ) async {
+    await enterDemo(tester);
+    await tester.tap(find.byTooltip('Comments').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Thanks for the tip.');
+    await tester.tap(find.text('Send comment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thanks for the tip.'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await enterDemo(tester);
+
+    await tester.tap(find.byTooltip('Comments').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Thanks for the tip.'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Comments'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Switch to dark mode'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Switch to light mode'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await enterDemo(tester);
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Switch to light mode'), findsOneWidget);
+  }, variant: platform);
 }

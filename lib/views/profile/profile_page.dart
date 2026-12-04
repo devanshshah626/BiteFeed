@@ -6,9 +6,15 @@ import '../feed/widgets/feed_page.dart';
 import '../map/venue_sheet.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key, required this.store, required this.onSignOut});
+  const ProfilePage({
+    super.key,
+    required this.store,
+    required this.onSignOut,
+    required this.onThemeChanged,
+  });
   final PostService store;
   final Future<void> Function() onSignOut;
+  final Future<void> Function(bool) onThemeChanged;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -105,7 +111,9 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _open(String id) async {
     setState(() => _opening = id);
     try {
-      final venue = await PlacesService.details(id);
+      final venue = id.startsWith('community:')
+          ? await widget.store.restaurantDetails(id)
+          : await PlacesService.details(id);
       if (mounted) await showVenue(context, widget.store, venue);
     } catch (_) {
       if (mounted) {
@@ -127,10 +135,30 @@ class _ProfilePageState extends State<ProfilePage> {
           .where((id) => id.startsWith('venue:'))
           .map((id) => id.substring(6))
           .toList();
+      final dark = Theme.of(context).brightness == Brightness.dark;
       return Scaffold(
         appBar: AppBar(
           title: const Text('Profile'),
           actions: [
+            IconButton(
+              tooltip: dark ? 'Switch to light mode' : 'Switch to dark mode',
+              onPressed: () async {
+                try {
+                  await widget.onThemeChanged(!dark);
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Could not save the theme preference.'),
+                      ),
+                    );
+                  }
+                }
+              },
+              icon: Icon(
+                dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              ),
+            ),
             TextButton(
               onPressed: _signingOut ? null : _signOut,
               child: const Text('Sign out'),

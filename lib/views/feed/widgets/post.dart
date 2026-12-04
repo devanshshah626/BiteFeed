@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../models/post_model.dart';
 import '../../../services/post_service.dart';
 import '../../profile/widgets/star_rating_widget.dart';
+import 'review_comments.dart';
 
 class Post extends StatefulWidget {
   const Post({super.key, required this.data, required this.store});
@@ -144,6 +145,16 @@ class _PostState extends State<Post> {
                       label: Text('$count', semanticsLabel: '$count likes'),
                     );
                   },
+                ),
+                IconButton(
+                  tooltip: 'Comments',
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    useSafeArea: true,
+                    isScrollControlled: true,
+                    builder: (_) => ReviewComments(post: post, store: store),
+                  ),
                 ),
                 const Spacer(),
                 IconButton(

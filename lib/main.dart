@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'navigation/main_navigation.dart';
 import 'services/post_service.dart';
@@ -50,10 +51,24 @@ class _MyAppState extends State<MyApp> {
   PostService? _session;
   StreamSubscription<User?>? _authChanges;
   bool _loading = false;
+  ThemeMode _themeMode = ThemeMode.system;
+
+  Future<void> _loadTheme() async {
+    final theme = (await SharedPreferences.getInstance()).getBool('dark-theme');
+    if (mounted && theme != null) {
+      setState(() => _themeMode = theme ? ThemeMode.dark : ThemeMode.light);
+    }
+  }
+
+  Future<void> _setDark(bool dark) async {
+    setState(() => _themeMode = dark ? ThemeMode.dark : ThemeMode.light);
+    await (await SharedPreferences.getInstance()).setBool('dark-theme', dark);
+  }
 
   @override
   void initState() {
     super.initState();
+    unawaited(_loadTheme());
     _loading = widget.auth != null;
     _authChanges = widget.auth?.authStateChanges().listen((user) {
       if (!mounted) return;
@@ -95,11 +110,21 @@ class _MyAppState extends State<MyApp> {
         border: OutlineInputBorder(),
       ),
     );
+    final darkTheme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xffb14129),
+        brightness: Brightness.dark,
+      ),
+      inputDecorationTheme: theme.inputDecorationTheme,
+    );
     if (session != null) {
       return SignedInApp(
         key: ObjectKey(session),
         store: session,
         theme: theme,
+        darkTheme: darkTheme,
+        themeMode: _themeMode,
+        onThemeChanged: _setDark,
         onSignOut: () async {
           if (session.cloud) {
             await widget.auth!.signOut();
@@ -113,6 +138,8 @@ class _MyAppState extends State<MyApp> {
       title: 'BiteFeed',
       debugShowCheckedModeBanner: false,
       theme: theme,
+      darkTheme: darkTheme,
+      themeMode: _themeMode,
       home: _loading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : LoginView(

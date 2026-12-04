@@ -54,4 +54,38 @@ assert.equal((await write(profile, profileFields, b)).status, 403);
 assert.equal((await fetch(db + '/users/' + a.localId, {
   headers: { Authorization: 'Bearer ' + b.idToken },
 })).status, 403);
-console.log('Firebase emulator checks passed for sign-up, sign-in, review validation, likes and profile ownership.');
+const venuePath = '/communityVenues/smoke-' + run;
+const venueFields = {
+  ownerId: { stringValue: a.localId },
+  name: { stringValue: 'Campus Bistro' },
+  address: { stringValue: '2000 Simcoe St N' },
+  lat: { doubleValue: 43.945 },
+  lng: { doubleValue: -78.895 },
+};
+assert.equal((await write(venuePath, venueFields, b)).status, 403);
+assert.equal((await write(venuePath + '-invalid', {
+  ...venueFields, lat: { doubleValue: 91 },
+}, a)).status, 403);
+assert.equal((await write(venuePath, venueFields, a)).status, 200);
+
+function comment(user) {
+  const docName = new URL(db).pathname.split('/v1/')[1] + post + '/comments/smoke';
+  return fetch(db + ':commit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + user.idToken },
+    body: JSON.stringify({ writes: [{
+      update: { name: docName, fields: {
+        author: { stringValue: 'Diner' },
+        authorId: { stringValue: a.localId },
+        body: { stringValue: 'Thanks for the tip.' },
+      } },
+      updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
+    }] }),
+  });
+}
+assert.equal((await comment(b)).status, 403);
+assert.equal((await comment(a)).status, 200);
+assert.equal((await fetch(db + post + '/comments/smoke', {
+  headers: { Authorization: 'Bearer ' + b.idToken },
+})).status, 200);
+console.log('Firebase emulator checks passed for reviews, likes, profiles, comments and restaurant submissions.');
