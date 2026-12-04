@@ -4,8 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/venue.dart';
 import '../../services/notification_service.dart';
 import '../../services/post_service.dart';
-import '../composer/composer.dart';
-import '../feed/widgets/post.dart';
+import '../composer/Composer.dart';
+import '../feed/widgets/Post.dart';
 
 Future<void> showVenue(BuildContext context, PostService store, Venue venue) =>
     showModalBottomSheet<void>(

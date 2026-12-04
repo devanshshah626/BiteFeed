@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bitefeed_theme.dart';
 import 'navigation/main_navigation.dart';
+import 'repositories/auth_repository.dart';
 import 'services/post_service.dart';
 import 'views/auth/login_view.dart';
 
@@ -15,6 +16,7 @@ const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
 const apiKey = String.fromEnvironment('FIREBASE_API_KEY');
 const appId = String.fromEnvironment('FIREBASE_APP_ID');
 const senderId = String.fromEnvironment('FIREBASE_SENDER_ID');
+const useNativeFirebase = bool.fromEnvironment('USE_NATIVE_FIREBASE');
 const emulator = String.fromEnvironment('FIREBASE_EMULATOR_HOST');
 
 Future<void> main() async {
@@ -29,9 +31,12 @@ Future<void> main() async {
         authDomain: '$projectId.firebaseapp.com',
       ),
     );
-    if (emulator.isNotEmpty) await connectEmulators();
+  } else if (useNativeFirebase) {
+    await Firebase.initializeApp();
   }
-  runApp(MyApp(auth: projectId.isEmpty ? null : FirebaseAuth.instance));
+  final cloudEnabled = projectId.isNotEmpty || useNativeFirebase;
+  if (cloudEnabled && emulator.isNotEmpty) await connectEmulators();
+  runApp(MyApp(auth: cloudEnabled ? FirebaseAuth.instance : null));
 }
 
 Future<void> connectEmulators() async {
@@ -49,6 +54,9 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  late final AuthRepository? _authRepository = widget.auth == null
+      ? null
+      : AuthRepository(firebaseAuth: widget.auth);
   PostService? _session;
   StreamSubscription<User?>? _authChanges;
   bool _loading = false;
@@ -70,8 +78,8 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     unawaited(_loadTheme());
-    _loading = widget.auth != null;
-    _authChanges = widget.auth?.authStateChanges().listen((user) {
+    _loading = _authRepository != null;
+    _authChanges = _authRepository?.authStateChanges.listen((user) {
       if (!mounted) return;
       _setSession(
         user == null
@@ -116,7 +124,7 @@ class _MyAppState extends State<MyApp> {
         onThemeChanged: _setDark,
         onSignOut: () async {
           if (session.cloud) {
-            await widget.auth!.signOut();
+            await _authRepository!.signOut();
           } else {
             _setSession(null);
           }
@@ -132,7 +140,7 @@ class _MyAppState extends State<MyApp> {
       home: _loading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : LoginView(
-              auth: widget.auth,
+              authRepository: _authRepository,
               onDemo: () => _setSession(
                 PostService(
                   userId: 'local-demo',

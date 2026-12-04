@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
-import '../../models/post_model.dart';
+import '../../models/PostModel.dart';
 import '../../models/venue.dart';
 import '../../services/post_service.dart';
 

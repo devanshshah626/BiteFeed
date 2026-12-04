@@ -17,6 +17,11 @@ class NotificationService {
     return await _plugin.initialize(
           const InitializationSettings(
             android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            macOS: DarwinInitializationSettings(
+              requestAlertPermission: false,
+              requestBadgePermission: false,
+              requestSoundPermission: false,
+            ),
             iOS: DarwinInitializationSettings(
               requestAlertPermission: false,
               requestBadgePermission: false,
@@ -25,6 +30,34 @@ class NotificationService {
           ),
         ) ??
         false;
+  }
+
+  static Future<void> initialize() async {
+    if (!kIsWeb &&
+        (supported || defaultTargetPlatform == TargetPlatform.macOS)) {
+      await (_initialized ??= _initialize());
+    }
+  }
+
+  static Future<void> showNotification({
+    required String title,
+    required String body,
+  }) async {
+    if (kIsWeb ||
+        (!supported && defaultTargetPlatform != TargetPlatform.macOS)) {
+      return;
+    }
+    if (!await (_initialized ??= _initialize())) return;
+    await _plugin.show(
+      0,
+      title,
+      body,
+      const NotificationDetails(
+        android: AndroidNotificationDetails('feed_updates', 'Feed updates'),
+        iOS: DarwinNotificationDetails(),
+        macOS: DarwinNotificationDetails(),
+      ),
+    );
   }
 
   static Future<bool> remind(String userId, String venueId, String name) async {

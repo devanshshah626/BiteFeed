@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
-import '../../../models/post_model.dart';
+import '../../../models/PostModel.dart';
 import '../../../services/post_service.dart';
-import '../../profile/widgets/star_rating_widget.dart';
+import '../../profile/widgets/StarRatingWidget.dart';
 import 'review_comments.dart';
 
 class Post extends StatefulWidget {

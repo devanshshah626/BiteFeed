@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../services/places_service.dart';
 import '../../services/post_service.dart';
-import '../feed/widgets/feed_page.dart';
+import '../feed/widgets/FeedPage.dart';
 import '../map/venue_sheet.dart';
 
 class ProfilePage extends StatefulWidget {

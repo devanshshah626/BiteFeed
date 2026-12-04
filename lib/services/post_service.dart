@@ -4,10 +4,11 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import '../models/post_model.dart';
+import '../models/PostModel.dart';
 import '../models/review_comment.dart';
 import '../models/venue.dart';
 import 'local_store.dart';
+import 'user_service.dart';
 
 class PostService extends ChangeNotifier {
   PostService({
@@ -24,7 +25,7 @@ class PostService extends ChangeNotifier {
   CollectionReference<Map<String, dynamic>> get _posts =>
       FirebaseFirestore.instance.collection('posts');
   DocumentReference<Map<String, dynamic>> get _user =>
-      FirebaseFirestore.instance.collection('users').doc(userId);
+      UserService.profileDocument(userId);
 
   CollectionReference<Map<String, dynamic>> get _venues =>
       FirebaseFirestore.instance.collection('communityVenues');
@@ -167,14 +168,14 @@ class PostService extends ChangeNotifier {
         if (!snapshot.exists) {
           unawaited(
             _user
-                .set({'name': userName}, SetOptions(merge: true))
+                .set({'username': userName}, SetOptions(merge: true))
                 .catchError((Object _) {}),
           );
           return;
         }
         userName =
-            data?['name'] as String? ??
             data?['username'] as String? ??
+            data?['name'] as String? ??
             userName;
         bio = data?['bio'] as String? ?? '';
         saved = Set<String>.from(data?['saved'] as List? ?? []);
@@ -288,7 +289,7 @@ class PostService extends ChangeNotifier {
   Future<void> updateProfile(String name, String description) async {
     if (cloud) {
       await _user.set({
-        'name': name,
+        'username': name,
         'bio': description,
       }, SetOptions(merge: true));
       return;

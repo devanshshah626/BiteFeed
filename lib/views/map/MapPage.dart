@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import '../../models/venue.dart';
 import '../../services/places_service.dart';
 import '../../services/post_service.dart';
+import 'MapComponent.dart';
 import 'venue_sheet.dart';
 
 class MapPage extends StatefulWidget {
@@ -326,46 +327,12 @@ class _MapPageState extends State<MapPage> {
                                 )
                                 .toSet(),
                           )
-                        : FlutterMap(
-                            mapController: _map,
-                            options: MapOptions(
-                              initialCenter: _center,
-                              initialZoom: 13,
-                              onPositionChanged: (camera, hasGesture) {
-                                if (hasGesture) _center = camera.center;
-                              },
-                            ),
-                            children: [
-                              TileLayer(
-                                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                userAgentPackageName: 'com.bitefeed.bite_feed',
-                              ),
-                              MarkerLayer(
-                                markers: venues
-                                    .map(
-                                      (venue) => Marker(
-                                        point: LatLng(venue.lat, venue.lng),
-                                        width: 50,
-                                        height: 50,
-                                        child: IconButton(
-                                          tooltip: venue.name,
-                                          onPressed: () => _open(venue),
-                                          icon: Icon(
-                                            Icons.location_on,
-                                            size: 34,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
-                                          ),
-                                        ),
-                                      ),
-                                    )
-                                    .toList(),
-                              ),
-                              SimpleAttributionLayer.singleLink(
-                                text: '© OpenStreetMap contributors',
-                              ),
-                            ],
+                        : MapComponent(
+                            controller: _map,
+                            center: _center,
+                            venues: venues,
+                            onCenterChanged: (point) => _center = point,
+                            onVenueTap: _open,
                           ),
                   );
                   final results = venues.isEmpty

@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
+import '../controllers/RestaurantController.dart';
 import '../models/venue.dart';
 
 class PlacesService {
   static const endpoint = String.fromEnvironment('PLACES_ENDPOINT');
-  static const _worker = 'https://backend-worker.an-le-f2f.workers.dev/';
   static Future<List<Venue>>? _workerCache;
 
   static Future<List<Venue>> whitbyRestaurants() async {
@@ -20,22 +20,17 @@ class PlacesService {
   }
 
   static Future<List<Venue>> _loadWhitby() async {
-    final response = await http
-        .get(Uri.parse(_worker))
-        .timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200) {
-      throw StateError('Could not load Whitby restaurants');
-    }
-    final payload = jsonDecode(response.body) as Map<String, dynamic>;
-    return (payload['restaurants'] as List)
-        .map((item) {
-          final row = item as Map<String, dynamic>;
-          return Venue.fromJson({
-            ...row,
-            'id': 'whitby:${row['id']}',
-            'lng': row['lon'],
-          });
-        })
+    final restaurants = await RestaurantController.fetchRestaurants();
+    return restaurants
+        .map(
+          (row) => Venue(
+            'whitby:${row.id}',
+            row.name,
+            row.address,
+            row.latitude,
+            row.longitude,
+          ),
+        )
         .toList(growable: false);
   }
 

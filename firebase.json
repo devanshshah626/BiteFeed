@@ -1,4 +1,8 @@
 {
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
   "flutter": {
     "platforms": {
       "android": {
@@ -19,12 +23,27 @@
             "windows": "1:212577946243:web:bbd0b0e5035ba40729e9b6"
           }
         }
+      },
+      "ios": {
+        "default": {
+          "projectId": "bitefeed-91565",
+          "appId": "1:212577946243:ios:bd8bf13543d71b6b29e9b6",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "bitefeed-91565",
+          "appId": "1:212577946243:ios:bd8bf13543d71b6b29e9b6",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
       }
     }
   },
-  "firestore": {
-    "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
+  "auth": {
+    "providers": {}
   },
   "emulators": {
     "auth": {

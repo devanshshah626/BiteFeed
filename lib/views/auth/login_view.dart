@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../repositories/auth_repository.dart';
 import '../../viewmodels/auth/login_viewmodel.dart';
 
 class LoginView extends StatefulWidget {
-  const LoginView({super.key, required this.auth, required this.onDemo});
+  const LoginView({
+    super.key,
+    required this.authRepository,
+    required this.onDemo,
+  });
 
-  final FirebaseAuth? auth;
+  final AuthRepository? authRepository;
   final VoidCallback onDemo;
 
   @override
@@ -17,9 +21,9 @@ class _LoginViewState extends State<LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  late final _viewModel = widget.auth == null
+  late final _viewModel = widget.authRepository == null
       ? null
-      : LoginViewModel(widget.auth!);
+      : LoginViewModel(authRepository: widget.authRepository);
 
   bool _obscurePassword = true;
 
@@ -33,11 +37,14 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> _submit({bool create = false}) async {
     if (!_formKey.currentState!.validate()) return;
-    await _viewModel!.submit(
-      _emailController.text.trim(),
-      _passwordController.text,
-      create: create,
-    );
+    final model = _viewModel!;
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (create) {
+      await model.createAccount(email: email, password: password);
+    } else {
+      await model.signIn(email: email, password: password);
+    }
   }
 
   @override

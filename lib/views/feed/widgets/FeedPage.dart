@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/post_model.dart';
+import '../../../models/PostModel.dart';
 import '../../../services/post_service.dart';
-import 'post.dart';
+import 'Post.dart';
 
 class FeedPage extends StatefulWidget {
   const FeedPage({super.key, required this.store});

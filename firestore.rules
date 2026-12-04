@@ -63,12 +63,17 @@ service cloud.firestore {
         && request.resource.data.lng >= -180 && request.resource.data.lng <= 180;
     }
 
+    match /reviews/{id} {
+      allow read: if signedIn();
+    }
+
     match /users/{uid} {
       allow read: if owns(uid);
       allow create, update: if owns(uid)
         && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
-          .hasOnly(['name', 'bio', 'saved', 'savedNames', 'following'])
+          .hasOnly(['name', 'username', 'bio', 'saved', 'savedNames', 'following'])
         && boundedString(request.resource.data.get('name', 'BiteFeed member'), 150)
+        && boundedString(request.resource.data.get('username', 'BiteFeed member'), 150)
         && request.resource.data.get('bio', '') is string
         && request.resource.data.get('bio', '').size() <= 200
         && request.resource.data.get('saved', []) is list
@@ -77,6 +82,9 @@ service cloud.firestore {
         && request.resource.data.get('following', []).size() <= 1000
         && request.resource.data.get('savedNames', {}) is map
         && request.resource.data.get('savedNames', {}).size() <= 1000;
+      match /favouritedPosts/{postId} {
+        allow read: if owns(uid);
+      }
     }
   }
 }

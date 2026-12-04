@@ -54,3 +54,10 @@ app.*.map.json
 /firebase-config.local.json
 # FlutterFire generated options
 firebase_options.dart
+
+# Agent skill files
+.agents/skills/
+.claude/skills/
+skills-lock.json
+/ios/Flutter/Generated 2.xcconfig
+/ios/Flutter/flutter_export_environment*.sh

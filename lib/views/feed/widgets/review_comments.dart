@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/post_model.dart';
+import '../../../models/PostModel.dart';
 import '../../../models/review_comment.dart';
 import '../../../services/post_service.dart';
 
