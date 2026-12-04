@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../widgets/theme_toggle.dart';
+
 import '../../viewmodels/auth/login_viewmodel.dart';
 
 class LoginView extends StatefulWidget {
@@ -53,6 +55,7 @@ class _LoginViewState extends State<LoginView> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      appBar: AppBar(actions: const [ThemeToggle()]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -65,10 +68,19 @@ class _LoginViewState extends State<LoginView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Align(
+                      child: CircleAvatar(
+                        radius: 26,
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: theme.colorScheme.onPrimary,
+                        child: const Icon(Icons.restaurant_menu),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Text(
                       'BiteFeed',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineLarge?.copyWith(
+                      style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: theme.colorScheme.primary,
                       ),

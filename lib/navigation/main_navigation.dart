@@ -10,6 +10,7 @@ import 'package:bite_feed/views/map/MapPage.dart';
 import '../views/profile/ProfilePage.dart';
 import '../views/auth/login_view.dart';
 import '../repositories/auth_repository.dart';
+import 'desktop_navigation.dart';
 
 final _authRepository = AuthRepository();
 final _authStateNotifier = AuthStateNotifier(_authRepository.authStateChanges);
@@ -70,14 +71,24 @@ class MainNavigationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void compose() =>
+        showDialog(context: context, builder: (_) => const Composer());
+    if (MediaQuery.sizeOf(context).width >= 960) {
+      return Scaffold(
+        body: Row(
+          children: [
+            DesktopNavigation(shell: navigationShell, compose: compose),
+            Expanded(child: navigationShell),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: navigationShell,
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          showDialog(context: context, builder: (_) => const Composer());
-        },
-
-        child: const Icon(Icons.add),
+        tooltip: 'Write review',
+        onPressed: compose,
+        child: const Icon(Icons.edit_outlined),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
