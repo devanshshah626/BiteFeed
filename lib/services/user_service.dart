@@ -15,7 +15,11 @@ class UserService {
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  DocumentReference get _userDoc => _firestore.collection('users').doc(_userId);
+  static DocumentReference<Map<String, dynamic>> profileDocument(
+    String userId,
+  ) => FirebaseFirestore.instance.collection('users').doc(userId);
+
+  DocumentReference get _userDoc => profileDocument(_userId);
 
   Stream<UserDataMap> getUserProfileStream() {
     return _userDoc.snapshots().map((snapshot) {

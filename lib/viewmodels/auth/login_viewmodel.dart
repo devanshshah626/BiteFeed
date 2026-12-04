@@ -8,6 +8,7 @@ class LoginViewModel extends ChangeNotifier {
     : _authRepository = authRepository ?? AuthRepository();
 
   final AuthRepository _authRepository;
+  bool _disposed = false;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -34,6 +35,14 @@ class LoginViewModel extends ChangeNotifier {
     );
   }
 
+  Future<bool> google() => _runAuthAction(_authRepository.signInWithGoogle);
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   Future<bool> _runAuthAction(Future<void> Function() action) async {
     if (_isLoading) return false;
 
@@ -55,7 +64,7 @@ class LoginViewModel extends ChangeNotifier {
       return false;
     } finally {
       _isLoading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 

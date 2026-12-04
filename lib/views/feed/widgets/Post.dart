@@ -1,202 +1,230 @@
-import 'package:flutter/material.dart';
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+
 import '../../../models/PostModel.dart';
+import '../../../services/post_service.dart';
+import '../../profile/widgets/StarRatingWidget.dart';
+import 'review_comments.dart';
 
 class Post extends StatefulWidget {
-
+  const Post({super.key, required this.data, required this.store});
   final PostModel data;
-
-  const Post({
-    super.key,
-    required this.data
-  });
+  final PostService store;
 
   @override
   State<Post> createState() => _PostState();
-
 }
 
 class _PostState extends State<Post> {
+  late final _likes = widget.store.likesFor(widget.data.id);
+  final _pending = <String>{};
 
-  late int _likes;
-  late bool _isSaved;
-  late bool _isLiked;
-  late String _reviewDate;
-  late String _userName;
-  late String _restaurant;
-  late String _postBody;
-
-  @override
-  void initState() {
-    super.initState();
-    _likes = widget.data.likes;
-    _isSaved = widget.data.isSaved;
-    _isLiked = widget.data.isLiked;
-    _reviewDate = DateFormat('MMM dd, yyyy').format(widget.data.reviewDate);
-    _userName = widget.data.userName;
-    _postBody = widget.data.postBody;
-    _restaurant = widget.data.restaurant;
-
-
+  Future<void> _run(String action, Future<void> Function() update) async {
+    setState(() => _pending.add(action));
+    try {
+      await update();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update $action. Try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _pending.remove(action));
+    }
   }
 
-  void ToggleLiked(){
-    setState(() {
-      if (_isLiked){
-        _likes--;
-        _isLiked = false;
-      }
-
-      else {
-        _likes++;
-        _isLiked = true;
-      }
-    });
-
-  }
-
-  void ToggleSaved() {
-    setState(() {
-      _isSaved = !_isSaved;
-    });
+  Widget _mealPhoto(String photo) {
+    try {
+      return Image.memory(
+        base64Decode(photo),
+        width: double.infinity,
+        fit: BoxFit.cover,
+        semanticLabel: 'Meal photo',
+        errorBuilder: (_, _, _) => const Text('Meal photo unavailable'),
+      );
+    } on FormatException {
+      return const Text('Meal photo unavailable');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 10.0),
-      elevation: 1,
-
+    final post = widget.data;
+    final store = widget.store;
+    final theme = Theme.of(context);
+    final isSaved = store.saved.contains('post:${post.id}');
+    final isFollowing = store.following.contains(post.userId);
+    final scheme = theme.colorScheme;
+    final demoPhoto = store.cloud
+        ? null
+        : switch (post.id) {
+            'demo-1' => 'assets/images/demo-ramen.jpg',
+            'demo-2' => 'assets/images/demo-duck.jpg',
+            _ => null,
+          };
+    final photo = post.photo;
+    final visual = photo != null
+        ? _mealPhoto(photo)
+        : demoPhoto == null
+        ? null
+        : Image.asset(
+            demoPhoto,
+            fit: BoxFit.cover,
+            semanticLabel: post.id == 'demo-1'
+                ? 'Spicy miso ramen'
+                : 'Duck confit',
+          );
+    final details = Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Row(
-
-              children: [
-                // user profile picture
-                const CircleAvatar(
-                  radius: 25,
-                  backgroundColor: Colors.grey,
-                  // TODO: replace Icon with actual user photo
-                  child: Icon(Icons.person, color: Colors.white),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 17,
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+                child: Text(
+                  post.userName.characters.firstOrNull?.toUpperCase() ?? '?',
                 ),
-
-                const SizedBox(width: 10),
-
-                Expanded(
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Username
-                          Text(
-                            _userName,
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-
-                          // Restaurant Name
-                          Text(
-                            _restaurant,
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
-                          ),
-                        ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(post.restaurant, style: theme.textTheme.titleLarge),
+                    Text(
+                      '${post.userName} · ${DateFormat.yMMMd().format(post.reviewDate)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
-
-                      //TODO: add star ratings.
-                      Spacer(),
-                      Text(
-                        'Rating Number - Food type ',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-
-          Container(
-            width: double.infinity,
-            height: 400,
-            color: Colors.grey[300],
-            child: const Center(
-              // TODO: Fill this with image of post, consider adding slides
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.black, fontSize: 14),
-                    children: [
-                      TextSpan(
-                        text: _postBody,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 2),
-              ],
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5.0),
-            child: Row(
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.black, fontSize: 14),
-                    children: [
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Icon(
-                          Icons.calendar_today_outlined,
-                          color: Colors.black,
-                          size: 24.0,
+              ),
+              if (post.userId.isNotEmpty && post.userId != store.userId)
+                IconButton(
+                  tooltip: isFollowing
+                      ? 'Unfollow ${post.userName}'
+                      : 'Follow ${post.userName}',
+                  onPressed: _pending.contains('follow')
+                      ? null
+                      : () => _run(
+                          'follow',
+                          () => store.toggleFollow(post.userId),
                         ),
-                      ),
-                      TextSpan(text: _reviewDate ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                IconButton(
                   icon: Icon(
-                    _isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: _isLiked ? Colors.deepOrangeAccent : Colors.black,
-                  ),
-                  onPressed: ToggleLiked,
-                ),
-
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.deepOrangeAccent, fontSize: 14),
-                    children: [
-                      TextSpan(text: _likes.toString()),
-                    ],
+                    isFollowing
+                        ? Icons.person_remove_outlined
+                        : Icons.person_add_outlined,
                   ),
                 ),
-
-                IconButton(
-                  icon: Icon(
-                    _isSaved ? Icons.bookmark : Icons.bookmark_border,
-                    color: _isSaved ? Colors.deepOrangeAccent : Colors.black,
-                  ),
-                  onPressed: ToggleSaved,
-                ),
-              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (post.rating > 0)
+            Semantics(
+              label: '${post.rating.round()} out of 5 stars',
+              child: StarRatingWidget(rating: post.rating.round()),
             ),
+          const SizedBox(height: 4),
+          Text(
+            post.postBody,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          Divider(height: 1, color: scheme.outlineVariant),
+          Row(
+            children: [
+              StreamBuilder<Set<String>>(
+                stream: _likes,
+                builder: (context, snapshot) {
+                  final liked = store.cloud
+                      ? snapshot.data?.contains(store.userId) ?? false
+                      : store.liked.contains(post.id);
+                  final count =
+                      post.likes +
+                      (snapshot.data?.length ??
+                          (!store.cloud && liked ? 1 : 0));
+                  return TextButton.icon(
+                    onPressed: _pending.contains('like')
+                        ? null
+                        : () => _run(
+                            'like',
+                            () => store.toggleLike(post.id, !liked),
+                          ),
+                    icon: Icon(liked ? Icons.favorite : Icons.favorite_border),
+                    label: Text('$count', semanticsLabel: '$count likes'),
+                  );
+                },
+              ),
+              IconButton(
+                tooltip: 'Comments',
+                icon: const Icon(Icons.chat_bubble_outline),
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  useRootNavigator: true,
+                  useSafeArea: true,
+                  isScrollControlled: true,
+                  builder: (_) => ReviewComments(post: post, store: store),
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: isSaved ? 'Remove bookmark' : 'Bookmark review',
+                onPressed: _pending.contains('bookmark')
+                    ? null
+                    : () => _run(
+                        'bookmark',
+                        () => store.toggleSaved('post:${post.id}'),
+                      ),
+                icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border),
+              ),
+            ],
           ),
         ],
       ),
+    );
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 14),
+      child: visual == null
+          ? details
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 620) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: SizedBox(
+                            width: constraints.maxWidth * .38,
+                            height: 188,
+                            child: visual,
+                          ),
+                        ),
+                      ),
+                      Expanded(child: details),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    AspectRatio(aspectRatio: 2, child: visual),
+                    details,
+                  ],
+                );
+              },
+            ),
     );
   }
 }

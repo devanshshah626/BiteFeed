@@ -1,424 +1,282 @@
-import 'package:flutter/material.dart';
-import 'package:bite_feed/repositories/auth_repository.dart';
-import 'package:bite_feed/services/notification_service.dart';
-import 'package:bite_feed/services/user_service.dart';
-import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../services/places_service.dart';
+import '../../services/post_service.dart';
+import '../feed/widgets/FeedPage.dart';
+import '../map/venue_sheet.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({
+    super.key,
+    required this.store,
+    required this.onSignOut,
+    required this.onThemeChanged,
+  });
+  final PostService store;
+  final Future<void> Function() onSignOut;
+  final Future<void> Function(bool) onThemeChanged;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final UserService _userService = UserService();
+  int _section = 0;
+  String? _opening;
+  bool _signingOut = false;
+  bool _savingProfile = false;
 
-  void _showEditProfileDialog(String currentName, String currentBio) {
-    final nameController = TextEditingController(text: currentName);
-    final bioController = TextEditingController(text: currentBio);
+  Future<void> _signOut() async {
+    setState(() => _signingOut = true);
+    try {
+      await widget.onSignOut();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not sign out. Try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _signingOut = false);
+    }
+  }
 
-    showDialog(
+  Future<void> _editProfile() async {
+    final store = widget.store;
+    final fields = GlobalKey<FormState>();
+    var name = store.userName;
+    var bio = store.bio;
+    final changes = await showDialog<(String, String)>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Edit Profile'),
-          content: Column(
+      builder: (context) => AlertDialog(
+        title: const Text('Edit profile'),
+        scrollable: true,
+        content: Form(
+          key: fields,
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Name'),
+              TextFormField(
+                initialValue: name,
+                maxLength: 150,
+                decoration: const InputDecoration(labelText: 'Display name'),
+                onChanged: (value) => name = value.trim(),
+                validator: (value) =>
+                    value!.trim().isEmpty ? 'Enter a name' : null,
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: bioController,
+              TextFormField(
+                initialValue: bio,
+                maxLength: 200,
                 maxLines: 2,
                 decoration: const InputDecoration(labelText: 'Bio'),
+                onChanged: (value) => bio = value.trim(),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                await _userService.updateUserProfile(
-                  username: nameController.text,
-                  bio: bioController.text,
-                );
-
-                if (!context.mounted) return;
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Profile updated!'),
-                    duration: Duration(seconds: 3),
-                  ),
-                );
-
-                await NotificationService.showNotification(
-                  title: 'Profile Updated',
-                  body: 'Your profile details have been successfully updated.',
-                );
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (fields.currentState!.validate()) {
+                Navigator.pop(context, (name, bio));
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
     );
+    if (!mounted || changes == null) return;
+    setState(() => _savingProfile = true);
+    try {
+      await store.updateProfile(changes.$1, changes.$2);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save your profile. Try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingProfile = false);
+    }
+  }
+
+  Future<void> _open(String id) async {
+    setState(() => _opening = id);
+    try {
+      final venue = id.startsWith('community:')
+          ? await widget.store.restaurantDetails(id)
+          : await PlacesService.details(id);
+      if (mounted) await showVenue(context, widget.store, venue);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Venue details require a connection.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _opening = null);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<UserDataMap>(
-      stream: _userService.getUserProfileStream(),
-      builder: (context, userSnapshot) {
-        final userData = userSnapshot.data ?? {};
-        final rawUsername = (userData['username'] ?? '').toString().trim();
-        final username = rawUsername.isNotEmpty ? rawUsername : 'User';
-        final handle =
-            (userData['handle'] ??
-                    '@${username.toLowerCase().replaceAll(' ', '_')}')
-                .toString();
-        final bio = (userData['bio'] ?? 'No bio yet.').toString();
-        return StreamBuilder<List<UserDataMap>>(
-          stream: _userService.getUserReviewsStream(),
-          builder: (context, reviewsSnapshot) {
-            final reviews = reviewsSnapshot.data ?? [];
-
-            return StreamBuilder<List<UserDataMap>>(
-              stream: _userService.getSavedSpotsStream(),
-              builder: (context, savedSnapshot) {
-                final savedSpots = savedSnapshot.data ?? [];
-
-                return DefaultTabController(
-                  length: 2,
-                  child: Scaffold(
-                    backgroundColor: Colors.grey[100],
-                    appBar: AppBar(
-                      backgroundColor: Colors.white,
-                      elevation: 0,
-                      title: const Text(
-                        'Profile',
-                        style: TextStyle(
-                          color: Colors.black87,
-                          fontWeight: FontWeight.bold,
-                        ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.store,
+    builder: (context, _) {
+      final store = widget.store;
+      final places = store.saved
+          .where((id) => id.startsWith('venue:'))
+          .map((id) => id.substring(6))
+          .toList();
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Profile',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          actions: [
+            IconButton(
+              tooltip: dark ? 'Switch to light mode' : 'Switch to dark mode',
+              onPressed: () async {
+                try {
+                  await widget.onThemeChanged(!dark);
+                } catch (_) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Could not save the theme preference.'),
                       ),
-                      actions: [
-                        IconButton(
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            color: Colors.black87,
-                          ),
-                          onPressed: () =>
-                              _showEditProfileDialog(username, bio),
-                          tooltip: 'Edit Profile',
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.logout, color: Colors.black87),
-                          tooltip: 'Sign out',
-                          onPressed: () async {
-                            try {
-                              await AuthRepository().signOut();
-                            } catch (_) {
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Could not sign out. Try again.',
-                                  ),
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                    body: Column(
-                      children: [
-                        // Top Profile Header
-                        Container(
-                          color: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 16,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 36,
-                                    backgroundColor: Colors.deepOrange.shade100,
-                                    child: const Icon(
-                                      Icons.person,
-                                      size: 40,
-                                      color: Colors.deepOrange,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 24),
-                                  Expanded(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        _buildStatColumn(
-                                          reviews.length.toString(),
-                                          'Reviews',
-                                        ),
-                                        _buildStatColumn(
-                                          savedSpots.length.toString(),
-                                          'Saved',
-                                        ),
-                                        _buildStatColumn(
-                                          (userData['followers'] ?? 0)
-                                              .toString(),
-                                          'Followers',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                    );
+                  }
+                }
+              },
+              icon: Icon(
+                dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              ),
+            ),
+            TextButton(
+              onPressed: _signingOut ? null : _signOut,
+              child: const Text('Sign out'),
+            ),
+          ],
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 730),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                children: [
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            leading: CircleAvatar(
+                              child: Text(
+                                store.userName.characters.firstOrNull
+                                        ?.toUpperCase() ??
+                                    '?',
                               ),
-                              const SizedBox(height: 14),
-                              Text(
-                                username,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                handle,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(bio, style: const TextStyle(fontSize: 14)),
-                            ],
+                            ),
+                            title: Text(
+                              store.userName,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Edit profile',
+                              onPressed: store.ready && !_savingProfile
+                                  ? _editProfile
+                                  : null,
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            subtitle: Text(
+                              'Following ${store.following.length} · ${places.length} saved places',
+                            ),
                           ),
-                        ),
-
-                        // Tabs for My Reviews vs Saved Spots
-                        Container(
-                          color: Colors.white,
-                          child: const TabBar(
-                            labelColor: Colors.deepOrange,
-                            unselectedLabelColor: Colors.grey,
-                            indicatorColor: Colors.deepOrange,
-                            tabs: [
-                              Tab(
-                                icon: Icon(Icons.rate_review_outlined),
-                                text: 'My Reviews',
-                              ),
-                              Tab(
-                                icon: Icon(Icons.bookmark_border),
-                                text: 'Saved Spots',
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Tab Views
-                        Expanded(
-                          child: TabBarView(
-                            children: [
-                              // Tab 1: Firestore Reviews
-                              reviews.isEmpty
-                                  ? const Center(
-                                      child: Text(
-                                        'No reviews yet. Tap + to post your first bite!',
-                                        style: TextStyle(color: Colors.grey),
-                                      ),
-                                    )
-                                  : ListView.builder(
-                                      padding: const EdgeInsets.all(12),
-                                      itemCount: reviews.length,
-                                      itemBuilder: (context, index) {
-                                        final item = reviews[index];
-                                        final rating = (item['rating'] is int)
-                                            ? item['rating'] as int
-                                            : 5;
-                                        return Card(
-                                          margin: const EdgeInsets.only(
-                                            bottom: 12,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(14),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Row(
-                                                      children: [
-                                                        const Icon(
-                                                          Icons.location_on,
-                                                          color:
-                                                              Colors.deepOrange,
-                                                          size: 18,
-                                                        ),
-                                                        const SizedBox(
-                                                          width: 4,
-                                                        ),
-                                                        Text(
-                                                          (item['restaurant'] ??
-                                                                  'Unknown Spot')
-                                                              .toString(),
-                                                          style:
-                                                              const TextStyle(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                fontSize: 16,
-                                                              ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    Text(
-                                                      _userService.formatDate(
-                                                        item['reviewDate'],
-                                                      ),
-                                                      style: const TextStyle(
-                                                        color: Colors.grey,
-                                                        fontSize: 12,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 6),
-                                                StarRatingWidget(
-                                                  rating: rating,
-                                                ),
-                                                const SizedBox(height: 8),
-                                                Text(
-                                                  (item['postBody'] ?? '')
-                                                      .toString(),
-                                                  style: const TextStyle(
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 10),
-                                                Row(
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.favorite_border,
-                                                      size: 16,
-                                                      color: Colors.grey,
-                                                    ),
-                                                    const SizedBox(width: 4),
-                                                    Text(
-                                                      '${item['likes'] ?? 0}',
-                                                      style: const TextStyle(
-                                                        color: Colors.grey,
-                                                        fontSize: 13,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-
-                              // Tab 2: Firestore Favourited Posts
-                              savedSpots.isEmpty
-                                  ? const Center(
-                                      child: Text(
-                                        'No saved spots yet.',
-                                        style: TextStyle(color: Colors.grey),
-                                      ),
-                                    )
-                                  : ListView.builder(
-                                      padding: const EdgeInsets.all(12),
-                                      itemCount: savedSpots.length,
-                                      itemBuilder: (context, index) {
-                                        final spot = savedSpots[index];
-                                        return Card(
-                                          margin: const EdgeInsets.only(
-                                            bottom: 10,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                          ),
-                                          child: ListTile(
-                                            leading: CircleAvatar(
-                                              backgroundColor:
-                                                  Colors.deepOrange.shade50,
-                                              child: const Icon(
-                                                Icons.restaurant,
-                                                color: Colors.deepOrange,
-                                              ),
-                                            ),
-                                            title: Text(
-                                              (spot['restaurant'] ??
-                                                      spot['name'] ??
-                                                      'Saved Spot')
-                                                  .toString(),
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            subtitle: Text(
-                                              (spot['postBody'] ??
-                                                      spot['address'] ??
-                                                      '')
-                                                  .toString(),
-                                            ),
-                                            trailing: const Icon(
-                                              Icons.bookmark,
-                                              color: Colors.deepOrange,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                            ],
-                          ),
-                        ),
-                      ],
+                          if (store.bio.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                              child: Text(store.bio),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                );
-              },
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildStatColumn(String count, String label) {
-    return Column(
-      children: [
-        Text(
-          count,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: SegmentedButton<int>(
+                      segments: const [
+                        ButtonSegment(value: 0, label: Text('Reviews')),
+                        ButtonSegment(value: 1, label: Text('Bookmarks')),
+                        ButtonSegment(value: 2, label: Text('Places')),
+                      ],
+                      selected: {_section},
+                      onSelectionChanged: (value) =>
+                          setState(() => _section = value.single),
+                    ),
+                  ),
+                  Expanded(
+                    child: _section == 2
+                        ? places.isEmpty
+                              ? const Center(
+                                  child: Text(
+                                    'Save a restaurant from Explore.',
+                                  ),
+                                )
+                              : ListView.builder(
+                                  padding: const EdgeInsets.only(bottom: 80),
+                                  itemCount: places.length,
+                                  itemBuilder: (context, index) {
+                                    final id = places[index];
+                                    final key = 'venue:$id';
+                                    final title =
+                                        store.savedNames[key] ??
+                                        'Saved restaurant';
+                                    return ListTile(
+                                      title: Text(title),
+                                      onTap: _opening == null
+                                          ? () => _open(id)
+                                          : null,
+                                      leading: const Icon(Icons.place_outlined),
+                                    );
+                                  },
+                                )
+                        : ReviewList(
+                            key: ValueKey(_section),
+                            store: store,
+                            posts: store.posts
+                                .where(
+                                  (post) => _section == 0
+                                      ? post.userId == store.userId
+                                      : store.saved.contains('post:${post.id}'),
+                                )
+                                .toList(),
+                            empty: _section == 0
+                                ? 'Your reviews appear here.'
+                                : 'Bookmarked reviews appear here.',
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
-      ],
-    );
-  }
+      );
+    },
+  );
 }

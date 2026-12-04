@@ -47,7 +47,12 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-#firebase options
+# Local service configuration and dependencies
+/backend/node_modules/
+/firebase-debug.log
+/firestore-debug.log
+/firebase-config.local.json
+# FlutterFire generated options
 firebase_options.dart
 
 # Agent skill files
@@ -56,4 +61,3 @@ firebase_options.dart
 skills-lock.json
 /ios/Flutter/Generated 2.xcconfig
 /ios/Flutter/flutter_export_environment*.sh
-

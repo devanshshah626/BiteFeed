@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup": "posts", "fieldPath": "photo", "indexes": []},
+    {"collectionGroup": "users", "fieldPath": "savedNames", "indexes": []}
+  ]
+}

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 /// Firebase Authentication operations used by the login and protected routes.
 class AuthRepository {
@@ -26,6 +27,15 @@ class AuthRepository {
       email: email.trim(),
       password: password,
     );
+  }
+
+  Future<void> signInWithGoogle() async {
+    final provider = GoogleAuthProvider();
+    if (kIsWeb) {
+      await _firebaseAuth.signInWithPopup(provider);
+    } else {
+      await _firebaseAuth.signInWithProvider(provider);
+    }
   }
 
   Future<void> signOut() => _firebaseAuth.signOut();

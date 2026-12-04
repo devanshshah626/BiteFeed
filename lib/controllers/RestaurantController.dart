@@ -8,7 +8,7 @@ abstract final class RestaurantController {
   static final String url = "https://backend-worker.an-le-f2f.workers.dev/";
 
   static Future<List<RestaurantModel>> fetchRestaurants() async {
-    final response = await http.get(Uri.parse(url));
+    final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 12));
 
     if (response.statusCode == 200) {
       // Decode the outer JSON object: { "city": ..., "restaurants": [...] }
@@ -24,7 +24,7 @@ abstract final class RestaurantController {
     }
   }
   static Future<List<LocationModel>> fetchRestaurantLocations(String rawJson) async {
-    final response = await http.get(Uri.parse(url));
+    final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 12));
 
     if (response.statusCode == 200) {
       // Decode the outer JSON object: { "city": ..., "restaurants": [...] }
