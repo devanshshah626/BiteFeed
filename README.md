@@ -74,6 +74,8 @@ The core infrastructure consists of 3 main parts:
 The BiteFeed application relies on a combination of stack-based routing and a primary Bottom Navigation Bar, managed by go\_router.
 
 - **Authentication Flow:** Users begin at the Login Screen. Upon successful authentication via Firebase, they are routed to the main application scaffold.
+- **Try the authentication flow:** Enable Email/Password under Firebase Console → Authentication → Sign-in method. On the app's login screen, choose **Need a sample user? Create an account**, register with a test email and a password of at least six characters, and BiteFeed signs that account in. Open Profile and choose **Sign out**, then sign in with the same email and password to demonstrate returning-user login. The account is saved in Firebase Authentication; no sample password is hard-coded in the app.
+- **Firestore write access:** `firestore.rules` allows public reads and requires a signed-in Firebase user for client writes. After reviewing the rules, deploy them to the configured Firebase project with `firebase deploy --only firestore:rules`.
 - **Main Navigation:** A persistent Bottom Navigation Bar allows users to toggle seamlessly between the two core views: the Discovery Map Screen and the Micro-Review Feed.
 - **Review Creation:** To ensure users can quickly log a meal, a primary Floating Action Button (FAB) is accessible from both the Map and Feed screens. Tapping this FAB opens the Review Composer Modal without navigating away from the current underlying context.
 

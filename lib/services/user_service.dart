@@ -1,18 +1,25 @@
 import 'package:bite_feed/services/post_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 
 typedef UserDataMap = Map<String, dynamic>;
 
 class UserService {
-  // Replace with FirebaseAuth.instance.currentUser?.uid once auth is wired
-  static const String _userId = 's8c30WICuG5sjuCDm3Ka';
+
+  String get _userId {
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId == null) {
+      throw StateError('A signed-in user is required to access their profile.');
+    }
+    return userId;
+  }
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final PostService postService = PostService();
 
 
-  DocumentReference get _userDoc =>
-      _firestore.collection('users').doc(_userId);
+  DocumentReference get _userDoc => _firestore.collection('users').doc(_userId);
 
   Stream<UserDataMap> getUserProfileStream() {
     return _userDoc.snapshots().map((snapshot) {
@@ -106,3 +113,4 @@ class UserService {
 
 
 }
+

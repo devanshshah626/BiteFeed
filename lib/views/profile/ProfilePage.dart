@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bite_feed/repositories/auth_repository.dart';
 import 'package:bite_feed/services/notification_service.dart';
 import 'package:bite_feed/services/user_service.dart';
 import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
@@ -79,9 +80,10 @@ class _ProfilePageState extends State<ProfilePage> {
         final userData = userSnapshot.data ?? {};
         final rawUsername = (userData['username'] ?? '').toString().trim();
         final username = rawUsername.isNotEmpty ? rawUsername : 'User';
-        final handle = (userData['handle'] ??
-                '@${username.toLowerCase().replaceAll(' ', '_')}')
-            .toString();
+        final handle =
+            (userData['handle'] ??
+                    '@${username.toLowerCase().replaceAll(' ', '_')}')
+                .toString();
         final bio = (userData['bio'] ?? 'No bio yet.').toString();
         return StreamBuilder<List<UserDataMap>>(
           stream: _userService.getUserReviewsStream(),
@@ -116,6 +118,24 @@ class _ProfilePageState extends State<ProfilePage> {
                           onPressed: () =>
                               _showEditProfileDialog(username, bio),
                           tooltip: 'Edit Profile',
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.logout, color: Colors.black87),
+                          tooltip: 'Sign out',
+                          onPressed: () async {
+                            try {
+                              await AuthRepository().signOut();
+                            } catch (_) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not sign out. Try again.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),
@@ -232,8 +252,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                             bottom: 12,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                           ),
                                           child: Padding(
                                             padding: const EdgeInsets.all(14),
@@ -263,10 +284,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                                               .toString(),
                                                           style:
                                                               const TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                            fontSize: 16,
-                                                          ),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                                fontSize: 16,
+                                                              ),
                                                         ),
                                                       ],
                                                     ),
@@ -336,8 +358,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                             bottom: 10,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                           ),
                                           child: ListTile(
                                             leading: CircleAvatar(
