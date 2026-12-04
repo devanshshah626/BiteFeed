@@ -29,7 +29,7 @@ Choose **Try local demo**. Explore uses sample Toronto venues and an OpenStreetM
 }
 ```
 
-Run `flutter run --dart-define-from-file=firebase-config.local.json`. Leave `PLACES_ENDPOINT` out until the backend and Maps SDK are configured. Sign in with an account from the Firebase project or choose **Create account**. To provision an evaluator account, use the command below with Node 24.12 or later, Firebase Admin application default credentials, and the desired account values supplied through the environment. Share the account credentials through the course's designated channel.
+Run `flutter run --dart-define-from-file=firebase-config.local.json`. Omitting `PLACES_ENDPOINT` uses the existing Whitby directory and OpenStreetMap for signed-in users. Configure the endpoint and Maps SDK together to enable Google Places and geocoding. Sign in with an account from the Firebase project or choose **Create account**. To provision an evaluator account, use the command below with Node 24.12 or later, Firebase Admin application default credentials, and the desired account values supplied through the environment. Share the account credentials through the course's designated channel.
 
 ```sh
 cd backend

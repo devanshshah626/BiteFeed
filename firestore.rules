@@ -44,8 +44,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if owns(uid);
       allow create, update: if owns(uid)
-        && request.resource.data.keys().hasOnly(['name', 'saved', 'savedNames', 'following'])
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
+          .hasOnly(['name', 'bio', 'saved', 'savedNames', 'following'])
         && boundedString(request.resource.data.get('name', 'BiteFeed member'), 150)
+        && request.resource.data.get('bio', '') is string
+        && request.resource.data.get('bio', '').size() <= 200
         && request.resource.data.get('saved', []) is list
         && request.resource.data.get('saved', []).size() <= 1000
         && request.resource.data.get('following', []) is list

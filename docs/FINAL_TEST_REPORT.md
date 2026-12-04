@@ -16,6 +16,10 @@
 | Offline data | Widget tests recovered a saved review and bookmark after recreating the session. Chromium searched for a sample venue, saved it, posted a venue review, and recovered both items after reloading with external requests blocked. | Passed. The local web server remained reachable. Native SQLite requires a device run. |
 | Performance | A warmed local Docker service handled 50 sequential health requests. Cold Chromium launch reached the demo feed in about 1.6 seconds on the test machine. | Local health latency was 1.14 ms median and 10.04 ms p95. This did not measure Google API or Cloud Run latency. |
 
+## ZIP handoff verification
+
+The local integration preserves editable profiles and the existing Whitby directory. The updated Firestore emulator smoke test verifies profile creation, ownership, and the 200-character bio limit. The existing directory endpoint returned 98 venues in the format expected by the client.
+
 ## Production and device acceptance
 
 These checks require a configured project or a native device.

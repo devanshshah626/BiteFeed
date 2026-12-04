@@ -33,9 +33,10 @@ class _MapPageState extends State<MapPage> {
   @override
   void initState() {
     super.initState();
-    if (_live) {
+    if (widget.store.cloud) {
+      if (!_live) _center = const LatLng(43.8975, -78.9429);
       _search('');
-    } else if (!widget.store.cloud) {
+    } else {
       _venues = Venue.samples;
     }
   }
@@ -51,51 +52,36 @@ class _MapPageState extends State<MapPage> {
   Future<void> _search(String value) async {
     final request = ++_request;
     final query = value.trim();
-    if (!_live) {
-      final matches = widget.store.cloud
-          ? <Venue>[]
-          : Venue.samples
+    setState(() {
+      _loading = true;
+      _status = null;
+    });
+    try {
+      final venues = _live
+          ? await PlacesService.search(
+              query,
+              _center.latitude,
+              _center.longitude,
+              area: _area,
+            )
+          : (widget.store.cloud
+                    ? await PlacesService.whitbyRestaurants()
+                    : Venue.samples)
                 .where(
                   (venue) => '${venue.name} ${venue.address}'
                       .toLowerCase()
                       .contains(query.toLowerCase()),
                 )
                 .toList();
-      if (!widget.store.cloud) {
-        matches.sort(
-          (a, b) =>
-              Geolocator.distanceBetween(
-                _center.latitude,
-                _center.longitude,
-                a.lat,
-                a.lng,
-              ).compareTo(
-                Geolocator.distanceBetween(
-                  _center.latitude,
-                  _center.longitude,
-                  b.lat,
-                  b.lng,
-                ),
-              ),
+      if (!_live) {
+        double distance(Venue venue) => Geolocator.distanceBetween(
+          _center.latitude,
+          _center.longitude,
+          venue.lat,
+          venue.lng,
         );
+        venues.sort((a, b) => distance(a).compareTo(distance(b)));
       }
-      setState(() => _venues = matches);
-      if (query.isNotEmpty && matches.isNotEmpty) {
-        _move(LatLng(matches.first.lat, matches.first.lng));
-      }
-      return;
-    }
-    setState(() {
-      _loading = true;
-      _status = null;
-    });
-    try {
-      final venues = await PlacesService.search(
-        query,
-        _center.latitude,
-        _center.longitude,
-        area: _area,
-      );
       if (!mounted || request != _request) return;
       setState(() => _venues = venues);
       if (query.isNotEmpty && venues.isNotEmpty) {
@@ -207,7 +193,7 @@ class _MapPageState extends State<MapPage> {
         if (_loading) const LinearProgressIndicator(),
         if (_status case final status?) Text(status),
         if (widget.store.cloud && !_live)
-          const Text('Live restaurant search has not been configured.'),
+          const Text('Showing the Whitby restaurant directory'),
         Expanded(
           flex: 3,
           child: _live

@@ -18,6 +18,7 @@ class _ProfilePageState extends State<ProfilePage> {
   int _section = 0;
   String? _opening;
   bool _signingOut = false;
+  bool _savingProfile = false;
 
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
@@ -31,6 +32,73 @@ class _ProfilePageState extends State<ProfilePage> {
       }
     } finally {
       if (mounted) setState(() => _signingOut = false);
+    }
+  }
+
+  Future<void> _editProfile() async {
+    final store = widget.store;
+    final fields = GlobalKey<FormState>();
+    var name = store.userName;
+    var bio = store.bio;
+    final changes = await showDialog<(String, String)>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit profile'),
+        scrollable: true,
+        content: Form(
+          key: fields,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: name,
+                maxLength: 150,
+                decoration: const InputDecoration(labelText: 'Display name'),
+                onChanged: (value) => name = value.trim(),
+                validator: (value) =>
+                    value!.trim().isEmpty ? 'Enter a name' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                initialValue: bio,
+                maxLength: 200,
+                maxLines: 2,
+                decoration: const InputDecoration(labelText: 'Bio'),
+                onChanged: (value) => bio = value.trim(),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (fields.currentState!.validate()) {
+                Navigator.pop(context, (name, bio));
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || changes == null) return;
+    setState(() => _savingProfile = true);
+    try {
+      await store.updateProfile(changes.$1, changes.$2);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save your profile. Try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingProfile = false);
     }
   }
 
@@ -74,10 +142,16 @@ class _ProfilePageState extends State<ProfilePage> {
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.person)),
               title: Text(store.userName),
+              trailing: IconButton(
+                tooltip: 'Edit profile',
+                onPressed: store.ready && !_savingProfile ? _editProfile : null,
+                icon: const Icon(Icons.edit_outlined),
+              ),
               subtitle: Text(
                 'Following ${store.following.length} · ${places.length} saved places',
               ),
             ),
+            if (store.bio.isNotEmpty) ListTile(title: Text(store.bio)),
             Padding(
               padding: const EdgeInsets.all(8),
               child: SegmentedButton<int>(

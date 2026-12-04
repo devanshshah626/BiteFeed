@@ -7,6 +7,37 @@ import '../models/venue.dart';
 
 class PlacesService {
   static const endpoint = String.fromEnvironment('PLACES_ENDPOINT');
+  static const _worker = 'https://backend-worker.an-le-f2f.workers.dev/';
+  static Future<List<Venue>>? _workerCache;
+
+  static Future<List<Venue>> whitbyRestaurants() async {
+    try {
+      return await (_workerCache ??= _loadWhitby());
+    } catch (_) {
+      _workerCache = null;
+      rethrow;
+    }
+  }
+
+  static Future<List<Venue>> _loadWhitby() async {
+    final response = await http
+        .get(Uri.parse(_worker))
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200) {
+      throw StateError('Could not load Whitby restaurants');
+    }
+    final payload = jsonDecode(response.body) as Map<String, dynamic>;
+    return (payload['restaurants'] as List)
+        .map((item) {
+          final row = item as Map<String, dynamic>;
+          return Venue.fromJson({
+            ...row,
+            'id': 'whitby:${row['id']}',
+            'lng': row['lon'],
+          });
+        })
+        .toList(growable: false);
+  }
 
   static Future<List<Venue>> search(
     String query,
@@ -28,6 +59,9 @@ class PlacesService {
   static Future<Venue> details(String id) async {
     if (id.startsWith('sample-')) {
       return Venue.samples.firstWhere((venue) => venue.id == id);
+    }
+    if (id.startsWith('whitby:')) {
+      return (await whitbyRestaurants()).firstWhere((venue) => venue.id == id);
     }
     return Venue.fromJson(
       await _get('/places/$id', {}) as Map<String, dynamic>,

@@ -14,7 +14,9 @@ class PostService extends ChangeNotifier {
     required this.cloud,
   });
 
-  final String userId, userName;
+  final String userId;
+  String userName;
+  String bio = '';
   final bool cloud;
   final LocalStore _local = LocalStore();
   CollectionReference<Map<String, dynamic>> get _posts =>
@@ -34,6 +36,8 @@ class PostService extends ChangeNotifier {
     try {
       final state =
           jsonDecode(await _local.read('state:$userId') ?? '{}') as Map;
+      userName = state['name'] as String? ?? userName;
+      bio = state['bio'] as String? ?? '';
       liked = Set<String>.from(state['liked'] ?? []);
       saved = Set<String>.from(state['saved'] ?? []);
       savedNames = Map<String, String>.from(state['savedNames'] ?? {});
@@ -89,9 +93,22 @@ class PostService extends ChangeNotifier {
           ),
     );
     _subscriptions.add(
-      _user.snapshots().listen((snapshot) {
+      _user.snapshots(includeMetadataChanges: true).listen((snapshot) {
         if (snapshot.metadata.isFromCache) return;
         final data = snapshot.data();
+        if (!snapshot.exists) {
+          unawaited(
+            _user
+                .set({'name': userName}, SetOptions(merge: true))
+                .catchError((Object _) {}),
+          );
+          return;
+        }
+        userName =
+            data?['name'] as String? ??
+            data?['username'] as String? ??
+            userName;
+        bio = data?['bio'] as String? ?? '';
         saved = Set<String>.from(data?['saved'] as List? ?? []);
         savedNames = Map<String, String>.from(
           data?['savedNames'] as Map? ?? {},
@@ -101,11 +118,28 @@ class PostService extends ChangeNotifier {
         unawaited(_saveState().catchError((Object _) {}));
       }, onError: (Object _) {}),
     );
-    unawaited(
-      _user
-          .set({'name': userName}, SetOptions(merge: true))
-          .catchError((Object _) {}),
-    );
+  }
+
+  Future<void> updateProfile(String name, String description) async {
+    if (cloud) {
+      await _user.set({
+        'name': name,
+        'bio': description,
+      }, SetOptions(merge: true));
+      return;
+    }
+    final previousName = userName;
+    final previousBio = bio;
+    userName = name;
+    bio = description;
+    try {
+      await _saveState();
+    } catch (_) {
+      userName = previousName;
+      bio = previousBio;
+      rethrow;
+    }
+    if (!_disposed) notifyListeners();
   }
 
   List<PostModel> _demoPosts() {
@@ -147,6 +181,8 @@ class PostService extends ChangeNotifier {
   Future<void> _saveState() => _local.write(
     'state:$userId',
     jsonEncode({
+      'name': userName,
+      'bio': bio,
       'liked': liked.toList(),
       'saved': saved.toList(),
       'following': following.toList(),

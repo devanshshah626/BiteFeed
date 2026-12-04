@@ -46,7 +46,11 @@ assert.equal((await fetch(db + post, { headers: { Authorization: 'Bearer ' + b.i
 assert.equal((await write(post, fields, b)).status, 403);
 assert.equal((await write(post + '/likes/' + a.localId, {}, b)).status, 403);
 assert.equal((await write(post + '/likes/' + b.localId, {}, b)).status, 200);
-assert.equal((await write('/users/' + a.localId, { name: { stringValue: 'Evaluator' } }, a)).status, 200);
+const profile = '/users/' + a.localId;
+const profileFields = { name: { stringValue: 'Evaluator' }, bio: { stringValue: 'Local diner' } };
+assert.equal((await write(profile, profileFields, a)).status, 200);
+assert.equal((await write(profile, { ...profileFields, bio: { stringValue: 'x'.repeat(201) } }, a)).status, 403);
+assert.equal((await write(profile, profileFields, b)).status, 403);
 assert.equal((await fetch(db + '/users/' + a.localId, {
   headers: { Authorization: 'Bearer ' + b.idToken },
 })).status, 403);
