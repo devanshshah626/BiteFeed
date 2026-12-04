@@ -57,17 +57,29 @@ class _LoginViewState extends State<LoginView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Align(
+                      child: CircleAvatar(
+                        radius: 27,
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: theme.colorScheme.onPrimary,
+                        child: const Icon(
+                          Icons.restaurant_menu_outlined,
+                          size: 26,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
                     Text(
                       'BiteFeed',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineLarge?.copyWith(
+                      style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: theme.colorScheme.primary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Find your next bite.',
+                      'Discover restaurants and share reviews.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge,
                     ),
@@ -186,7 +198,10 @@ class _LoginViewState extends State<LoginView> {
                         ),
                       ),
                     ],
-                    TextButton(
+                    FilledButton.tonal(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
                       onPressed: widget.onDemo,
                       child: const Text('Try local demo'),
                     ),

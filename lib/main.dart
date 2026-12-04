@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bitefeed_theme.dart';
 import 'navigation/main_navigation.dart';
 import 'services/post_service.dart';
 import 'views/auth/login_view.dart';
@@ -103,20 +104,8 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     final session = _session;
-    final theme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xffb14129)),
-      scaffoldBackgroundColor: const Color(0xfffffaf5),
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-      ),
-    );
-    final darkTheme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xffb14129),
-        brightness: Brightness.dark,
-      ),
-      inputDecorationTheme: theme.inputDecorationTheme,
-    );
+    final theme = biteFeedTheme(Brightness.light);
+    final darkTheme = biteFeedTheme(Brightness.dark);
     if (session != null) {
       return SignedInApp(
         key: ObjectKey(session),

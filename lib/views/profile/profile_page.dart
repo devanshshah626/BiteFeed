@@ -138,7 +138,10 @@ class _ProfilePageState extends State<ProfilePage> {
       final dark = Theme.of(context).brightness == Brightness.dark;
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Profile'),
+          title: Text(
+            'Profile',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           actions: [
             IconButton(
               tooltip: dark ? 'Switch to light mode' : 'Switch to dark mode',
@@ -165,73 +168,113 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ],
         ),
-        body: Column(
-          children: [
-            ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(store.userName),
-              trailing: IconButton(
-                tooltip: 'Edit profile',
-                onPressed: store.ready && !_savingProfile ? _editProfile : null,
-                icon: const Icon(Icons.edit_outlined),
-              ),
-              subtitle: Text(
-                'Following ${store.following.length} · ${places.length} saved places',
-              ),
-            ),
-            if (store.bio.isNotEmpty) ListTile(title: Text(store.bio)),
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 0, label: Text('Reviews')),
-                  ButtonSegment(value: 1, label: Text('Bookmarks')),
-                  ButtonSegment(value: 2, label: Text('Places')),
-                ],
-                selected: {_section},
-                onSelectionChanged: (value) =>
-                    setState(() => _section = value.single),
-              ),
-            ),
-            Expanded(
-              child: _section == 2
-                  ? places.isEmpty
-                        ? const Center(
-                            child: Text('Save a restaurant from Explore.'),
-                          )
-                        : ListView.builder(
-                            padding: const EdgeInsets.only(bottom: 80),
-                            itemCount: places.length,
-                            itemBuilder: (context, index) {
-                              final id = places[index];
-                              final key = 'venue:$id';
-                              final title =
-                                  store.savedNames[key] ?? 'Saved restaurant';
-                              return ListTile(
-                                title: Text(title),
-                                onTap: _opening == null
-                                    ? () => _open(id)
-                                    : null,
-                                leading: const Icon(Icons.place_outlined),
-                              );
-                            },
-                          )
-                  : ReviewList(
-                      key: ValueKey(_section),
-                      store: store,
-                      posts: store.posts
-                          .where(
-                            (post) => _section == 0
-                                ? post.userId == store.userId
-                                : store.saved.contains('post:${post.id}'),
-                          )
-                          .toList(),
-                      empty: _section == 0
-                          ? 'Your reviews appear here.'
-                          : 'Bookmarked reviews appear here.',
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 730),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                children: [
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            leading: CircleAvatar(
+                              child: Text(
+                                store.userName.characters.firstOrNull
+                                        ?.toUpperCase() ??
+                                    '?',
+                              ),
+                            ),
+                            title: Text(
+                              store.userName,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Edit profile',
+                              onPressed: store.ready && !_savingProfile
+                                  ? _editProfile
+                                  : null,
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            subtitle: Text(
+                              'Following ${store.following.length} · ${places.length} saved places',
+                            ),
+                          ),
+                          if (store.bio.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                              child: Text(store.bio),
+                            ),
+                        ],
+                      ),
                     ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: SegmentedButton<int>(
+                      segments: const [
+                        ButtonSegment(value: 0, label: Text('Reviews')),
+                        ButtonSegment(value: 1, label: Text('Bookmarks')),
+                        ButtonSegment(value: 2, label: Text('Places')),
+                      ],
+                      selected: {_section},
+                      onSelectionChanged: (value) =>
+                          setState(() => _section = value.single),
+                    ),
+                  ),
+                  Expanded(
+                    child: _section == 2
+                        ? places.isEmpty
+                              ? const Center(
+                                  child: Text(
+                                    'Save a restaurant from Explore.',
+                                  ),
+                                )
+                              : ListView.builder(
+                                  padding: const EdgeInsets.only(bottom: 80),
+                                  itemCount: places.length,
+                                  itemBuilder: (context, index) {
+                                    final id = places[index];
+                                    final key = 'venue:$id';
+                                    final title =
+                                        store.savedNames[key] ??
+                                        'Saved restaurant';
+                                    return ListTile(
+                                      title: Text(title),
+                                      onTap: _opening == null
+                                          ? () => _open(id)
+                                          : null,
+                                      leading: const Icon(Icons.place_outlined),
+                                    );
+                                  },
+                                )
+                        : ReviewList(
+                            key: ValueKey(_section),
+                            store: store,
+                            posts: store.posts
+                                .where(
+                                  (post) => _section == 0
+                                      ? post.userId == store.userId
+                                      : store.saved.contains('post:${post.id}'),
+                                )
+                                .toList(),
+                            empty: _section == 0
+                                ? 'Your reviews appear here.'
+                                : 'Bookmarked reviews appear here.',
+                          ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       );
     },

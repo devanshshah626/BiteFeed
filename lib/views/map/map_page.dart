@@ -235,7 +235,10 @@ class _MapPageState extends State<MapPage> {
       ];
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Explore'),
+          title: Text(
+            'Explore',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           actions: [
             IconButton(
               tooltip: 'Add a restaurant',
@@ -290,97 +293,141 @@ class _MapPageState extends State<MapPage> {
             if (widget.store.cloud && !_live)
               const Text('Showing the Whitby restaurant directory'),
             Expanded(
-              flex: 3,
-              child: _live
-                  ? google.GoogleMap(
-                      initialCameraPosition: google.CameraPosition(
-                        target: google.LatLng(
-                          _center.latitude,
-                          _center.longitude,
-                        ),
-                        zoom: 13,
-                      ),
-                      onMapCreated: (controller) => _googleMap = controller,
-                      onCameraMove: (position) => _center = LatLng(
-                        position.target.latitude,
-                        position.target.longitude,
-                      ),
-                      markers: venues
-                          .map(
-                            (venue) => google.Marker(
-                              markerId: google.MarkerId(venue.id),
-                              position: google.LatLng(venue.lat, venue.lng),
-                              onTap: () => _open(venue),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final wide = constraints.maxWidth >= 680;
+                  final map = ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: _live
+                        ? google.GoogleMap(
+                            initialCameraPosition: google.CameraPosition(
+                              target: google.LatLng(
+                                _center.latitude,
+                                _center.longitude,
+                              ),
+                              zoom: 13,
                             ),
-                          )
-                          .toSet(),
-                    )
-                  : FlutterMap(
-                      mapController: _map,
-                      options: MapOptions(
-                        initialCenter: _center,
-                        initialZoom: 13,
-                        onPositionChanged: (camera, hasGesture) {
-                          if (hasGesture) _center = camera.center;
-                        },
-                      ),
-                      children: [
-                        TileLayer(
-                          urlTemplate:
-                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'com.bitefeed.bite_feed',
-                        ),
-                        MarkerLayer(
-                          markers: venues
-                              .map(
-                                (venue) => Marker(
-                                  point: LatLng(venue.lat, venue.lng),
-                                  width: 50,
-                                  height: 50,
-                                  child: IconButton(
-                                    tooltip: venue.name,
-                                    onPressed: () => _open(venue),
-                                    icon: Icon(
-                                      Icons.location_on,
-                                      size: 34,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
+                            onMapCreated: (controller) =>
+                                _googleMap = controller,
+                            onCameraMove: (position) => _center = LatLng(
+                              position.target.latitude,
+                              position.target.longitude,
+                            ),
+                            markers: venues
+                                .map(
+                                  (venue) => google.Marker(
+                                    markerId: google.MarkerId(venue.id),
+                                    position: google.LatLng(
+                                      venue.lat,
+                                      venue.lng,
                                     ),
+                                    onTap: () => _open(venue),
+                                  ),
+                                )
+                                .toSet(),
+                          )
+                        : FlutterMap(
+                            mapController: _map,
+                            options: MapOptions(
+                              initialCenter: _center,
+                              initialZoom: 13,
+                              onPositionChanged: (camera, hasGesture) {
+                                if (hasGesture) _center = camera.center;
+                              },
+                            ),
+                            children: [
+                              TileLayer(
+                                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName: 'com.bitefeed.bite_feed',
+                              ),
+                              MarkerLayer(
+                                markers: venues
+                                    .map(
+                                      (venue) => Marker(
+                                        point: LatLng(venue.lat, venue.lng),
+                                        width: 50,
+                                        height: 50,
+                                        child: IconButton(
+                                          tooltip: venue.name,
+                                          onPressed: () => _open(venue),
+                                          icon: Icon(
+                                            Icons.location_on,
+                                            size: 34,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
+                              SimpleAttributionLayer.singleLink(
+                                text: '© OpenStreetMap contributors',
+                              ),
+                            ],
+                          ),
+                  );
+                  final results = venues.isEmpty
+                      ? Center(
+                          child: Text(
+                            _loading
+                                ? 'Finding restaurants…'
+                                : 'No restaurants to show.',
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(4, 5, 4, 74),
+                          itemCount: venues.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 7),
+                          itemBuilder: (context, index) {
+                            final venue = venues[index];
+                            final scheme = Theme.of(context).colorScheme;
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 3,
+                                ),
+                                leading: CircleAvatar(
+                                  backgroundColor: scheme.secondaryContainer,
+                                  foregroundColor: scheme.onSecondaryContainer,
+                                  child: const Icon(
+                                    Icons.restaurant_outlined,
+                                    size: 18,
                                   ),
                                 ),
-                              )
-                              .toList(),
-                        ),
-                        SimpleAttributionLayer.singleLink(
-                          text: '© OpenStreetMap contributors',
-                        ),
+                                title: Text(
+                                  venue.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: Text(venue.address),
+                                trailing: const Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                ),
+                                onTap: () => _open(venue),
+                              ),
+                            );
+                          },
+                        );
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Flex(
+                      direction: wide ? Axis.horizontal : Axis.vertical,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(flex: wide ? 2 : 3, child: map),
+                        SizedBox(width: wide ? 14 : 0, height: wide ? 0 : 10),
+                        Expanded(flex: wide ? 1 : 2, child: results),
                       ],
                     ),
-            ),
-            Expanded(
-              flex: 2,
-              child: venues.isEmpty
-                  ? Center(
-                      child: Text(
-                        _loading
-                            ? 'Finding restaurants…'
-                            : 'No restaurants to show.',
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(bottom: 68),
-                      itemCount: venues.length,
-                      itemBuilder: (context, index) {
-                        final venue = venues[index];
-                        return ListTile(
-                          leading: const Icon(Icons.restaurant_outlined),
-                          title: Text(venue.name),
-                          subtitle: Text(venue.address),
-                          onTap: () => _open(venue),
-                        );
-                      },
-                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),

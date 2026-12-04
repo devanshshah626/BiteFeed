@@ -26,54 +26,99 @@ class _FeedPageState extends State<FeedPage> {
                 .toList()
           : store.posts;
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('BiteFeed'),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: FilterChip(
-                label: const Text('Following'),
-                selected: _followingOnly,
-                onSelected: (value) => setState(() => _followingOnly = value),
-              ),
-            ),
-          ],
-        ),
-        body: Column(
-          children: [
-            if (!store.cloud)
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: Text('Local demo · Reviews stay on this device'),
-              ),
-            if (store.error case final error?)
-              Padding(padding: const EdgeInsets.all(8), child: Text(error)),
-            if (store.newReviews > 0)
-              ListTile(
-                leading: const Icon(Icons.notifications_outlined),
-                title: Text(
-                  store.newReviews == 1
-                      ? 'A new review was posted'
-                      : '${store.newReviews} new reviews were posted',
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1020),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 30, 20, 12),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final wide = constraints.maxWidth >= 560;
+                        final theme = Theme.of(context);
+                        return SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.end,
+                            spacing: 18,
+                            runSpacing: 10,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Latest reviews',
+                                    style: wide
+                                        ? theme.textTheme.displaySmall
+                                        : theme.textTheme.headlineMedium,
+                                  ),
+                                  if (!store.cloud)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Text(
+                                        'Local demo · Reviews stay on this device',
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              FilterChip(
+                                avatar: const Icon(
+                                  Icons.people_outline,
+                                  size: 18,
+                                ),
+                                label: const Text('Following'),
+                                selected: _followingOnly,
+                                onSelected: (value) =>
+                                    setState(() => _followingOnly = value),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
-                trailing: IconButton(
-                  tooltip: 'Dismiss feed update',
-                  onPressed: store.dismissFeedUpdate,
-                  icon: const Icon(Icons.close),
-                ),
               ),
-            Expanded(
-              child: store.ready
-                  ? ReviewList(
-                      store: store,
-                      posts: posts,
-                      empty: _followingOnly
-                          ? 'Follow a diner to see their reviews here.'
-                          : 'Be the first to share a bite.',
-                    )
-                  : const Center(child: CircularProgressIndicator()),
-            ),
-          ],
+              if (store.error case final error?)
+                Padding(padding: const EdgeInsets.all(8), child: Text(error)),
+              if (store.newReviews > 0)
+                ListTile(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: Text(
+                    store.newReviews == 1
+                        ? 'A new review was posted'
+                        : '${store.newReviews} new reviews were posted',
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Dismiss feed update',
+                    onPressed: store.dismissFeedUpdate,
+                    icon: const Icon(Icons.close),
+                  ),
+                ),
+              Expanded(
+                child: store.ready
+                    ? ReviewList(
+                        store: store,
+                        posts: posts,
+                        empty: _followingOnly
+                            ? 'Follow a diner to see their reviews here.'
+                            : 'Be the first to share a bite.',
+                      )
+                    : const Center(child: CircularProgressIndicator()),
+              ),
+            ],
+          ),
         ),
       );
     },
@@ -101,9 +146,9 @@ class ReviewList extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
+        constraints: const BoxConstraints(maxWidth: 1020),
         child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 88),
           itemCount: posts.length,
           findChildIndexCallback: (key) {
             final index = posts.indexWhere(
