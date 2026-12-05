@@ -55,9 +55,13 @@ class FeedPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('BiteFeed'),
+        title: Text(
+          'Latest reviews',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
         actions: [
           IconButton(
+            tooltip: 'Profile',
             icon: const Icon(Icons.person_outline),
             onPressed: () {
               context.push('/profile');
@@ -65,13 +69,23 @@ class FeedPage extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView.builder(
-        itemCount: posts.length,
-        itemBuilder: (context, index) {
-          final postData = posts[index];
-
-          return Post(data: postData);
-        },
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1020),
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
+            itemCount: posts.length,
+            itemBuilder: (context, index) => Post(
+              data: posts[index],
+              samplePhoto: switch (index) {
+                0 => 'assets/images/demo-ramen.jpg',
+                1 => 'assets/images/demo-duck.jpg',
+                _ => null,
+              },
+            ),
+          ),
+        ),
       ),
     );
   }

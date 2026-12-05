@@ -1,26 +1,22 @@
 import 'package:bite_feed/services/post_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../../../models/PostModel.dart';
 import '../../../services/user_service.dart';
 
 
 class Post extends StatefulWidget {
-
   final PostModel data;
+  final String? samplePhoto;
 
-  const Post({
-    super.key,
-    required this.data
-  });
+  const Post({super.key, required this.data, this.samplePhoto});
 
   @override
   State<Post> createState() => _PostState();
-
 }
 
 class _PostState extends State<Post> {
-
   late int _likes;
   late bool _isSaved;
   late bool _isLiked;
@@ -68,17 +64,14 @@ class _PostState extends State<Post> {
     // hard coded id for now, change with model
     _userService.toggleLike(_postId);
     setState(() {
-      if (_isLiked){
+      if (_isLiked) {
         _likes--;
         _isLiked = false;
-      }
-
-      else {
+      } else {
         _likes++;
         _isLiked = true;
       }
     });
-
   }
 
   void ToggleSaved() {
@@ -90,140 +83,124 @@ class _PostState extends State<Post> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 10.0),
-      elevation: 1,
-
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final details = Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Row(
-
-              children: [
-                // user profile picture
-                const CircleAvatar(
-                  radius: 25,
-                  backgroundColor: Colors.grey,
-                  // TODO: replace Icon with actual user photo
-                  child: Icon(Icons.person, color: Colors.white),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 17,
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+                child: Text(
+                  _userName.characters.firstOrNull?.toUpperCase() ?? '?',
                 ),
-
-                const SizedBox(width: 10),
-
-                Expanded(
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Username
-                          Text(
-                            _userName,
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-
-                          // Restaurant Name
-                          Text(
-                            _restaurant,
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
-                          ),
-                        ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_restaurant, style: theme.textTheme.titleLarge),
+                    Text(
+                      '$_userName · $_reviewDate',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
-
-                      //TODO: add star ratings.
-                      Spacer(),
-                      Text(
-                        'Rating Number - Food type ',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-
-          Container(
-            width: double.infinity,
-            height: 400,
-            color: Colors.grey[300],
-            child: const Center(
-              // TODO: Fill this with image of post, consider adding slides
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.black, fontSize: 14),
-                    children: [
-                      TextSpan(
-                        text: _postBody,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 2),
-              ],
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5.0),
+          const SizedBox(height: 10),
+          Semantics(
+            label: '${widget.data.rating} out of 5 stars',
             child: Row(
               children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.black, fontSize: 14),
-                    children: [
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Icon(
-                          Icons.calendar_today_outlined,
-                          color: Colors.black,
-                          size: 24.0,
-                        ),
-                      ),
-                      TextSpan(text: _reviewDate ),
-                    ],
+                for (var index = 0; index < 5; index++)
+                  Icon(
+                    widget.data.rating >= index + 1
+                        ? Icons.star
+                        : widget.data.rating > index
+                        ? Icons.star_half
+                        : Icons.star_outline,
+                    size: 18,
+                    color: scheme.secondary,
                   ),
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: Icon(
-                    _isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: _isLiked ? Colors.deepOrangeAccent : Colors.black,
-                  ),
-                  onPressed: ToggleLiked,
-                ),
-
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(color: Colors.deepOrangeAccent, fontSize: 14),
-                    children: [
-                      TextSpan(text: _likes.toString()),
-                    ],
-                  ),
-                ),
-
-                IconButton(
-                  icon: Icon(
-                    _isSaved ? Icons.bookmark : Icons.bookmark_border,
-                    color: _isSaved ? Colors.deepOrangeAccent : Colors.black,
-                  ),
-                  onPressed: ToggleSaved,
-                ),
               ],
             ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _postBody,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+          ),
+          const SizedBox(height: 10),
+          Divider(height: 1, color: scheme.outlineVariant),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: _toggleLiked,
+                icon: Icon(_isLiked ? Icons.favorite : Icons.favorite_border),
+                label: Text('$_likes', semanticsLabel: '$_likes likes'),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: _isSaved ? 'Remove bookmark' : 'Bookmark review',
+                onPressed: _toggleSaved,
+                icon: Icon(_isSaved ? Icons.bookmark : Icons.bookmark_border),
+              ),
+            ],
           ),
         ],
       ),
+    );
+    final photo = widget.samplePhoto;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 14),
+      child: photo == null
+          ? details
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final image = Image.asset(
+                  photo,
+                  fit: BoxFit.cover,
+                  semanticLabel: 'Sample meal photo',
+                );
+                if (constraints.maxWidth >= 620) {
+                  return Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: SizedBox(
+                            width: constraints.maxWidth * .38,
+                            height: 188,
+                            child: image,
+                          ),
+                        ),
+                      ),
+                      Expanded(child: details),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AspectRatio(aspectRatio: 2, child: image),
+                    details,
+                  ],
+                );
+              },
+            ),
     );
   }
 }
