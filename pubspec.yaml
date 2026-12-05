@@ -39,6 +39,7 @@ dependencies:
   go_router: ^18.1.3
   flutter_local_notifications: ^18.0.0
   firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
   cloud_firestore: ^7.2.0
   http: ^1.6.0
   flutter_rating_bar: ^4.0.1
@@ -60,6 +61,17 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/fonts/DMSans-OFL.txt
+    - assets/fonts/Fraunces-OFL.txt
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces.ttf
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans.ttf
 
   assets:
     - assets/images/map_markers/

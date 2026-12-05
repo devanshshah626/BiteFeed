@@ -51,15 +51,14 @@ class _ComposerState extends State<Composer> {
 
     PostModel newPost = PostModel(
         likes: 0,
-        isLiked: false, // need to change this
-        isSaved: false, // need to change this
         postDate: DateTime.now().toUtc(),// date post was made, utc everything to get rid of timezone diff, if any
         //DateTime.parse throws a fit when using slashes, replace with - to parse
         reviewDate: DateTime.parse(_dateController.text.replaceAll('/', '-')),
         rating: _rating,
         userName: 'static for now', //need a way to get current user ID instead of name
         restaurant: _restaurantTitleController.text,
-        postBody: _reviewBodyController.text
+        postBody: _reviewBodyController.text,
+        postId: '' // this doesn't matter on creation, it'll be set in firestore
     );
 
     postService.createPost(newPost);

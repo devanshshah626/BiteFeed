@@ -55,143 +55,37 @@ class _MapPageState extends State<MapPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      body: Stack(
-        children: [
-          // Map
-          MapComponent(
-            selectedRestaurant: _selectedRestaurant,
-            onRestaurantsLoaded: (restaurants) {
-              setState(() {
-                _restaurants = restaurants;
-              });
-            },
-          ),
-
-          // Search bar
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    height: 55,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.15),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.search,
-                          color: Colors.grey,
-                        ),
-                        const SizedBox(width: 12),
-
-                        Expanded(
-                          child: TextField(
-                            controller: _searchController,
-                            onChanged: (value) {
-                              setState(() {
-                                _searchQuery = value;
-                              });
-                            },
-                            decoration: const InputDecoration(
-                              hintText: 'Search restaurants...',
-                              border: InputBorder.none,
-                            ),
-                          ),
-                        ),
-
-                        if (_searchController.text.isNotEmpty)
-                          GestureDetector(
-                            onTap: () {
-                              _searchController.clear();
-
-                              setState(() {
-                                _searchQuery = '';
-                                _selectedRestaurant = null;
-                              });
-                            },
-                            child: const Icon(
-                              Icons.close,
-                              color: Colors.grey,
-                            ),
-                          )
-                        else
-                          const Icon(
-                            Icons.tune,
-                            color: Colors.black87,
-                          ),
-                      ],
+      appBar: AppBar(
+        title: Text('Explore', style: theme.textTheme.headlineMedium),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            children: [
+              const MapComponent(),
+              Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: const TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Search restaurants...',
+                        prefixIcon: Icon(Icons.search),
+                        suffixIcon: Icon(Icons.tune),
+                      ),
                     ),
                   ),
-
-                  // Search suggestions
-                  if (_searchQuery.trim().isNotEmpty)
-                    Container(
-                      margin: const EdgeInsets.only(top: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.12),
-                            blurRadius: 10,
-                          ),
-                        ],
-                      ),
-                      child: _searchResults.isEmpty
-                          ? const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text(
-                          'No restaurants found',
-                          style: TextStyle(
-                            color: Colors.grey,
-                          ),
-                        ),
-                      )
-                          : ListView.separated(
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        physics:
-                        const NeverScrollableScrollPhysics(),
-                        itemCount: _searchResults.length,
-                        separatorBuilder: (_, __) =>
-                        const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final restaurant =
-                          _searchResults[index];
-
-                          return ListTile(
-                            leading: const Icon(
-                              Icons.restaurant,
-                              color: Colors.orange,
-                            ),
-                            title: Text(restaurant.name),
-                            subtitle: Text(restaurant.cuisine),
-                            onTap: () {
-                              _selectRestaurant(restaurant);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

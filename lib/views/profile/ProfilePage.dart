@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:bite_feed/repositories/auth_repository.dart';
 import 'package:bite_feed/services/notification_service.dart';
 import 'package:bite_feed/services/user_service.dart';
 import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
+
+import '../widgets/theme_toggle.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -79,9 +82,10 @@ class _ProfilePageState extends State<ProfilePage> {
         final userData = userSnapshot.data ?? {};
         final rawUsername = (userData['username'] ?? '').toString().trim();
         final username = rawUsername.isNotEmpty ? rawUsername : 'User';
-        final handle = (userData['handle'] ??
-                '@${username.toLowerCase().replaceAll(' ', '_')}')
-            .toString();
+        final handle =
+            (userData['handle'] ??
+                    '@${username.toLowerCase().replaceAll(' ', '_')}')
+                .toString();
         final bio = (userData['bio'] ?? 'No bio yet.').toString();
         return StreamBuilder<List<UserDataMap>>(
           stream: _userService.getUserReviewsStream(),
@@ -93,29 +97,41 @@ class _ProfilePageState extends State<ProfilePage> {
               builder: (context, savedSnapshot) {
                 final savedSpots = savedSnapshot.data ?? [];
 
+                final theme = Theme.of(context);
+                final scheme = theme.colorScheme;
                 return DefaultTabController(
                   length: 2,
                   child: Scaffold(
-                    backgroundColor: Colors.grey[100],
                     appBar: AppBar(
-                      backgroundColor: Colors.white,
-                      elevation: 0,
-                      title: const Text(
+                      title: Text(
                         'Profile',
-                        style: TextStyle(
-                          color: Colors.black87,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: theme.textTheme.headlineMedium,
                       ),
                       actions: [
+                        const ThemeToggle(),
                         IconButton(
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            color: Colors.black87,
-                          ),
+                          icon: const Icon(Icons.edit_outlined),
                           onPressed: () =>
                               _showEditProfileDialog(username, bio),
                           tooltip: 'Edit Profile',
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.logout),
+                          tooltip: 'Sign out',
+                          onPressed: () async {
+                            try {
+                              await AuthRepository().signOut();
+                            } catch (_) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not sign out. Try again.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),
@@ -123,7 +139,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       children: [
                         // Top Profile Header
                         Container(
-                          color: Colors.white,
+                          color: scheme.surfaceContainerLow,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 16,
@@ -135,12 +151,10 @@ class _ProfilePageState extends State<ProfilePage> {
                                 children: [
                                   CircleAvatar(
                                     radius: 36,
-                                    backgroundColor: Colors.deepOrange.shade100,
-                                    child: const Icon(
-                                      Icons.person,
-                                      size: 40,
-                                      color: Colors.deepOrange,
-                                    ),
+                                    backgroundColor: scheme.secondaryContainer,
+                                    foregroundColor:
+                                        scheme.onSecondaryContainer,
+                                    child: const Icon(Icons.person, size: 40),
                                   ),
                                   const SizedBox(width: 24),
                                   Expanded(
@@ -176,10 +190,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                               Text(
                                 handle,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                ),
+                                style: const TextStyle(fontSize: 14),
                               ),
                               const SizedBox(height: 8),
                               Text(bio, style: const TextStyle(fontSize: 14)),
@@ -189,11 +200,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
                         // Tabs for My Reviews vs Saved Spots
                         Container(
-                          color: Colors.white,
+                          color: scheme.surfaceContainerLow,
                           child: const TabBar(
-                            labelColor: Colors.deepOrange,
-                            unselectedLabelColor: Colors.grey,
-                            indicatorColor: Colors.deepOrange,
                             tabs: [
                               Tab(
                                 icon: Icon(Icons.rate_review_outlined),
@@ -216,7 +224,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                   ? const Center(
                                       child: Text(
                                         'No reviews yet. Tap + to post your first bite!',
-                                        style: TextStyle(color: Colors.grey),
                                       ),
                                     )
                                   : ListView.builder(
@@ -232,8 +239,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                             bottom: 12,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                           ),
                                           child: Padding(
                                             padding: const EdgeInsets.all(14),
@@ -250,8 +258,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                                       children: [
                                                         const Icon(
                                                           Icons.location_on,
-                                                          color:
-                                                              Colors.deepOrange,
                                                           size: 18,
                                                         ),
                                                         const SizedBox(
@@ -263,10 +269,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                                               .toString(),
                                                           style:
                                                               const TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                            fontSize: 16,
-                                                          ),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                                fontSize: 16,
+                                                              ),
                                                         ),
                                                       ],
                                                     ),
@@ -275,7 +282,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                                         item['reviewDate'],
                                                       ),
                                                       style: const TextStyle(
-                                                        color: Colors.grey,
                                                         fontSize: 12,
                                                       ),
                                                     ),
@@ -299,13 +305,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                                     const Icon(
                                                       Icons.favorite_border,
                                                       size: 16,
-                                                      color: Colors.grey,
                                                     ),
                                                     const SizedBox(width: 4),
                                                     Text(
                                                       '${item['likes'] ?? 0}',
                                                       style: const TextStyle(
-                                                        color: Colors.grey,
                                                         fontSize: 13,
                                                       ),
                                                     ),
@@ -321,10 +325,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               // Tab 2: Firestore Favourited Posts
                               savedSpots.isEmpty
                                   ? const Center(
-                                      child: Text(
-                                        'No saved spots yet.',
-                                        style: TextStyle(color: Colors.grey),
-                                      ),
+                                      child: Text('No saved spots yet.'),
                                     )
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(12),
@@ -336,16 +337,18 @@ class _ProfilePageState extends State<ProfilePage> {
                                             bottom: 10,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                           ),
                                           child: ListTile(
                                             leading: CircleAvatar(
                                               backgroundColor:
-                                                  Colors.deepOrange.shade50,
+                                                  scheme.secondaryContainer,
+                                              foregroundColor:
+                                                  scheme.onSecondaryContainer,
                                               child: const Icon(
                                                 Icons.restaurant,
-                                                color: Colors.deepOrange,
                                               ),
                                             ),
                                             title: Text(
@@ -365,7 +368,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                             ),
                                             trailing: const Icon(
                                               Icons.bookmark,
-                                              color: Colors.deepOrange,
                                             ),
                                           ),
                                         );
@@ -394,7 +396,7 @@ class _ProfilePageState extends State<ProfilePage> {
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 13)),
       ],
     );
   }
