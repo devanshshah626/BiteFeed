@@ -146,14 +146,14 @@ class _PostState extends State<Post> {
           Row(
             children: [
               TextButton.icon(
-                onPressed: _toggleLiked,
+                onPressed: (){_userService.toggleLike;},
                 icon: Icon(_isLiked ? Icons.favorite : Icons.favorite_border),
                 label: Text('$_likes', semanticsLabel: '$_likes likes'),
               ),
               const Spacer(),
               IconButton(
                 tooltip: _isSaved ? 'Remove bookmark' : 'Bookmark review',
-                onPressed: _toggleSaved,
+                onPressed: (){_userService.toggleFavourite;},
                 icon: Icon(_isSaved ? Icons.bookmark : Icons.bookmark_border),
               ),
             ],

@@ -65,6 +65,7 @@ flutter:
     - assets/images/
     - assets/fonts/DMSans-OFL.txt
     - assets/fonts/Fraunces-OFL.txt
+    - assets/images/map_markers/
   fonts:
     - family: Fraunces
       fonts:
@@ -73,8 +74,7 @@ flutter:
       fonts:
         - asset: assets/fonts/DMSans.ttf
 
-  assets:
-    - assets/images/map_markers/
+
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
