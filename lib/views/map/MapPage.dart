@@ -1,7 +1,6 @@
 
 import 'package:bite_feed/views/map/MapComponent.dart';
 import 'package:flutter/material.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
 
