@@ -139,4 +139,18 @@ class UserService {
 
     return favSnapshot.exists;
   }
+
+  Future<String> getUserName() async {
+    final snapshot = await _userDoc.get();
+    final data = (snapshot.data() as UserDataMap?) ?? {};
+    final username = (data['userName'] as String?)?.trim();
+
+    if (username != null && username.isNotEmpty) {
+      return username;
+    }
+
+    else {
+      return "Cant get UserName";
+    }
+  }
 }

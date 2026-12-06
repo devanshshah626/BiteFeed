@@ -1,9 +1,10 @@
 import 'dart:convert';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/PostModel.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import '../../services/user_service.dart';
+
 
 class PaginatedPosts {
   final List<PostModel> posts;
@@ -18,6 +19,8 @@ class PostService {
 
   static const String _cloudName = 'nyzbsbsx';
   static const String _uploadPreset = 'Bitefeed';
+  late final UserService userService = UserService();
+
 
   Future<String> createPost(PostModel post, {XFile? imageFile}) async {
     String? imageUrl;
@@ -34,7 +37,7 @@ class PostService {
       'likes': post.likes,
       'restaurant': post.restaurant,
       'postBody': post.postBody,
-      'userName': post.userName,
+      'userName': await userService.getUserName(),
       'reviewDate': Timestamp.fromDate(post.reviewDate),
       'postDate': Timestamp.fromDate(post.postDate),
       'postId' : newPostRef.id,

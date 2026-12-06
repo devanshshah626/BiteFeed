@@ -76,7 +76,7 @@ class _ComposerState extends State<Composer> {
         postDate: DateTime.now().toUtc(),
         reviewDate: DateTime.parse(_dateController.text.replaceAll('/', '-')),
         rating: _rating,
-        userName: 'static for now',
+        userName: '',
         restaurant: _restaurantTitleController.text.trim(),
         postBody: _reviewBodyController.text.trim(),
         postId: '',
