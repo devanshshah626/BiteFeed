@@ -13,46 +13,98 @@ class PaginatedPosts {
 }
 
 class PostService {
-  final CollectionReference<Map<String, dynamic>> _postsCollection =
-      FirebaseFirestore.instance.collection('posts');
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  late final CollectionReference<Map<String, dynamic>>
+  _postsCollection = _firestore.collection('posts');
+
+  late final CollectionReference<Map<String, dynamic>>
+  _restaurantsCollection = _firestore.collection('restaurants');
 
   static const String _cloudName = 'nyzbsbsx';
   static const String _uploadPreset = 'Bitefeed';
 
-  Future<String> createPost(PostModel post, {XFile? imageFile}) async {
+  // Create a post and link it to its restaurant
+  Future<String> createPost(
+      PostModel post, {
+        XFile? imageFile,
+      }) async {
     String? imageUrl;
 
     if (imageFile != null) {
       imageUrl = await uploadImageToCloudinary(imageFile);
     }
 
-    // adding the posts this way allows the post model to store its own id.
-    // bit redundant, but makes some other stuff easier.
+    final String restaurantName = post.restaurant.trim();
+
+    if (restaurantName.isEmpty) {
+      throw Exception('Restaurant name cannot be empty.');
+    }
+
+    // Search Firestore for the restaurant by name
+    final restaurantQuery = await _restaurantsCollection
+        .where('name', isEqualTo: restaurantName)
+        .limit(1)
+        .get();
+
+    // Generate a new post document ID
     final newPostRef = _postsCollection.doc();
-    await newPostRef.set({
-      // newPost is reference to the post created in firestore collection
+
+    // Prepare the post data
+    final postData = {
       'likes': post.likes,
-      'restaurant': post.restaurant,
+      'restaurant': restaurantName,
       'postBody': post.postBody,
       'userName': post.userName,
       'reviewDate': Timestamp.fromDate(post.reviewDate),
       'postDate': Timestamp.fromDate(post.postDate),
-      'postId' : newPostRef.id,
-      'rating' : post.rating,
-      'imageUrl': imageUrl
-    });
+      'postId': newPostRef.id,
+      'rating': post.rating,
+      'imageUrl': imageUrl,
+    };
+
+    // Use a batch so the post and restaurant are updated together
+    final batch = _firestore.batch();
+
+    // Save the post
+    batch.set(newPostRef, postData);
+
+    if (restaurantQuery.docs.isNotEmpty) {
+      // Restaurant already exists
+      final restaurantDoc = restaurantQuery.docs.first;
+
+      // Add the post ID to the restaurant's posts array
+      batch.update(restaurantDoc.reference, {
+        'posts': FieldValue.arrayUnion([newPostRef.id]),
+      });
+    } else {
+      // Restaurant does not exist: create it
+      final newRestaurantRef = _restaurantsCollection.doc();
+
+      batch.set(newRestaurantRef, {
+        'restaurantId': newRestaurantRef.id,
+        'name': restaurantName,
+        'reviewStars': 0.0,
+        'posts': [newPostRef.id],
+      });
+    }
+
+    // Commit both changes
+    await batch.commit();
+
     return newPostRef.id;
   }
 
+  // Add or remove likes
   Future<void> addLikes(String postId, int likesCount) async {
-    //likesCount should be either 1 or -1 depending on if a user is liking or unliking a post
-    final postRef = FirebaseFirestore.instance.collection('posts').doc(postId);
+    final postRef = _postsCollection.doc(postId);
 
     await postRef.update({
       'likes': FieldValue.increment(likesCount),
     });
   }
 
+  // Get paginated user feed
   Future<PaginatedPosts> getUserFeed({
     int limit = 10,
     DocumentSnapshot? lastDocument,
@@ -71,20 +123,21 @@ class PostService {
         .map((doc) => PostModel.fromMap(doc.data(), doc.id))
         .toList();
 
-
-
     return PaginatedPosts(
       posts: posts,
-      lastDocument: snapshot.docs.isNotEmpty ? snapshot.docs.last : null,
+      lastDocument:
+      snapshot.docs.isNotEmpty ? snapshot.docs.last : null,
     );
   }
+
+  // Upload image to Cloudinary
   Future<String> uploadImageToCloudinary(XFile imageFile) async {
     final host = ['api', 'cloudinary', 'com'].join('.');
+
     final uri = Uri.https(
       host,
       '/v1_1/$_cloudName/image/upload',
     );
-
 
     final bytes = await imageFile.readAsBytes();
 
@@ -99,13 +152,25 @@ class PostService {
       );
 
     final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
+
+    final response =
+    await http.Response.fromStream(streamedResponse);
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final data =
+      jsonDecode(response.body) as Map<String, dynamic>;
+
       return data['secure_url'] as String;
     } else {
-      throw Exception('Cloudinary upload failed: ${response.body}');
+      throw Exception(
+        'Cloudinary upload failed: ${response.body}',
+      );
     }
+  }
+
+  // Get post by ID
+  Future<PostModel> getPostById(String postId) async {
+    final postDoc = await _postsCollection.doc(postId).get();
+    return PostModel.fromMap(postDoc.data()!, postId);
   }
 }
