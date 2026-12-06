@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:maplibre/maplibre.dart';
 
 import '../../controllers/RestaurantController.dart';
+import '../../models/PostModel.dart';
+import '../../services/restaurant_service.dart';
 
 class MapComponent extends StatefulWidget {
   final RestaurantModel? selectedRestaurant;
@@ -160,41 +162,353 @@ class _MapComponentState extends State<MapComponent> {
   }
 
   // Show restaurant details
+
   void _showRestaurantDetails(RestaurantModel restaurant) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(20),
+        return Container(
+          height: MediaQuery.of(context ).size.height * 0.75,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.background,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(24),
+            ),
+          ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                categorizedImage(restaurant.cuisine),
-                width: 100,
-                height: 100,
-                fit: BoxFit.contain,
-              ),
-              Text(
-                restaurant.name,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+              // Drag handle
+              Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 8),
+                child: Container(
+                  width: 45,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Text('Cuisine: ${restaurant.cuisine}'),
-              const SizedBox(height: 20),
+
+              // Restaurant information and posts
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Restaurant image
+                      Center(
+                        child: Container(
+                          width: 110,
+                          height: 110,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade50,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Image.asset(
+                            categorizedImage(restaurant.cuisine),
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Restaurant name
+                      Center(
+                        child: Text(
+                          restaurant.name,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade50,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            restaurant.cuisine,
+                            style: TextStyle(
+                              color: Colors.green.shade800,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Restaurant details
+                      const Text(
+                        'Restaurant Information',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      _restaurantInfoRow(
+                        Icons.location_on_outlined,
+                        'Address',
+                        restaurant.address,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      _restaurantInfoRow(
+                        Icons.location_city_outlined,
+                        'City',
+                        restaurant.city,
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // Posts heading
+                      Row(
+                        children: [
+                          const Text(
+                            'Community Posts',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          Icon(
+                            Icons.forum_outlined,
+                            color: Colors.green.shade700,
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Load posts from Firebase
+                      FutureBuilder<List<PostModel>>(
+                        future: RestaurantService().getPostsByRestaurant(
+                          restaurant.id,
+                          restaurantName: restaurant.name,
+                        ),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Padding(
+                              padding: EdgeInsets.all(30),
+                              child: Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            );
+                          }
+
+                          if (snapshot.hasError) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(20),
+                                child: Text(
+                                  'Unable to load restaurant posts.',
+                                  style: TextStyle(color: Colors.red),
+                                ),
+                              ),
+                            );
+                          }
+
+                          final posts = snapshot.data ?? [];
+
+                          if (posts.isEmpty) {
+                            return Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade50,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.rate_review_outlined,
+                                    size: 36,
+                                    color: Colors.grey.shade400,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  const Text(
+                                    'No posts yet',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Be the first to share your experience!',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade600,
+                                      fontSize: 13,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+
+                          return Column(
+                            children: posts.map((post) {
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 12),
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade50,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: Colors.grey.shade200,
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                                  children: [
+                                    // User and rating
+                                    Row(
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 17,
+                                          backgroundColor:
+                                          Colors.green.shade100,
+                                          child: Icon(
+                                            Icons.person,
+                                            color: Colors.green.shade800,
+                                            size: 19,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            post.userName,
+                                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                              color: Theme.of(context).colorScheme.onSurface,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.star,
+                                          color: Colors.amber,
+                                          size: 18,
+                                        ),
+                                        Text(
+                                          '${post.rating}',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    const SizedBox(height: 12),
+
+                                    // Post content
+                                    Text(
+                                      post.postBody,
+                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: Theme.of(context).colorScheme.onSurface,
+                                        fontSize: 14,
+                                        height: 1.5,
+                                      ),
+                                    ),
+
+                                    // Post image
+                                    if (post.imageUrl != null &&
+                                        post.imageUrl!.isNotEmpty) ...[
+                                      const SizedBox(height: 12),
+                                      ClipRRect(
+                                        borderRadius:
+                                        BorderRadius.circular(12),
+                                        child: Image.network(
+                                          post.imageUrl!,
+                                          width: double.infinity,
+                                          height: 180,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) {
+                                            return const SizedBox.shrink();
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        },
+                      ),
+
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         );
       },
+    );
+  }
+
+// Restaurant information row
+  Widget _restaurantInfoRow(
+      IconData icon,
+      String title,
+      String value,
+      ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          color: Colors.green.shade700,
+          size: 21,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade500,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -338,7 +652,7 @@ class _MapComponentState extends State<MapComponent> {
             Center(
               child: Container(
                 padding: const EdgeInsets.all(16),
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.errorContainer,
                 child: Text('Failed to load restaurants: $_error'),
               ),
             ),
@@ -350,7 +664,7 @@ class _MapComponentState extends State<MapComponent> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.background,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
