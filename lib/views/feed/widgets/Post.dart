@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/PostModel.dart';
@@ -116,16 +117,21 @@ class _PostState extends State<Post> {
             label: '${widget.data.rating} out of 5 stars',
             child: Row(
               children: [
-                for (var index = 0; index < 5; index++)
-                  Icon(
-                    widget.data.rating >= index + 1
-                        ? Icons.star
-                        : widget.data.rating > index
-                        ? Icons.star_half
-                        : Icons.star_outline,
-                    size: 18,
-                    color: scheme.secondary,
+                RatingBar.builder(
+                  itemSize: 24,
+                  initialRating: widget.data.rating,
+                  minRating: 1,
+                  ignoreGestures: true,
+                  direction: Axis.horizontal,
+                  itemCount: 5,
+                  itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: Colors.orangeAccent,
                   ),
+                  onRatingUpdate: (rating) {
+                  },
+                ),
               ],
             ),
           ),
@@ -139,14 +145,14 @@ class _PostState extends State<Post> {
           Row(
             children: [
               TextButton.icon(
-                onPressed: (){_userService.toggleLike;},
+                onPressed: (){_toggleLiked();},
                 icon: Icon(_isLiked ? Icons.favorite : Icons.favorite_border),
                 label: Text('$_likes', semanticsLabel: '$_likes likes'),
               ),
               const Spacer(),
               IconButton(
                 tooltip: _isSaved ? 'Remove bookmark' : 'Bookmark review',
-                onPressed: (){_userService.toggleFavourite;},
+                onPressed: (){_toggleSaved();},
                 icon: Icon(_isSaved ? Icons.bookmark : Icons.bookmark_border),
               ),
             ],

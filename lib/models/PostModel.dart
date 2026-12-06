@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class PostModel {
   int likes;
   String postId;
@@ -19,4 +21,17 @@ class PostModel {
     required this.restaurant,
     required this.postBody,
   });
+
+  factory PostModel.fromMap(Map<String, dynamic> data, String documentId) {
+    return PostModel(
+      postId: data['postId'] ?? documentId,
+      likes: (data['likes'] ?? 0) as int,
+      rating: (data['rating'] ?? 0.0).toDouble(),
+      reviewDate: (data['reviewDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      postDate: (data['postDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      userName: data['userName'] ?? '',
+      restaurant: data['restaurant'] ?? '',
+      postBody: data['postBody'] ?? '',
+    );
+  }
 }
