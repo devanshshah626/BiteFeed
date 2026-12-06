@@ -1,10 +1,8 @@
-import 'package:bite_feed/services/post_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/PostModel.dart';
 import '../../../services/user_service.dart';
-
 
 class Post extends StatefulWidget {
   final PostModel data;
@@ -37,11 +35,9 @@ class _PostState extends State<Post> {
     _postBody = widget.data.postBody;
     _restaurant = widget.data.restaurant;
     _postId = widget.data.postId;
-    //give defaults, then go get the real values
     _isSaved = false;
     _isLiked = false;
     _loadPostStatus();
-
   }
 
   Future<void> _loadPostStatus() async {
@@ -58,10 +54,7 @@ class _PostState extends State<Post> {
     });
   }
 
-
-
-  void ToggleLiked(){
-    // hard coded id for now, change with model
+  void _toggleLiked() {
     _userService.toggleLike(_postId);
     setState(() {
       if (_isLiked) {
@@ -74,7 +67,7 @@ class _PostState extends State<Post> {
     });
   }
 
-  void ToggleSaved() {
+  void _toggleSaved() {
     _userService.toggleFavourite(_postId);
     setState(() {
       _isSaved = !_isSaved;
