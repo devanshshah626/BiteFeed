@@ -9,6 +9,7 @@ class PostModel {
   String postBody;
   double rating; // needs to be a double to handle half stars
   String userName;
+  String? imageUrl;
 
 
   PostModel({
@@ -20,6 +21,7 @@ class PostModel {
     required this.userName,
     required this.restaurant,
     required this.postBody,
+    this.imageUrl
   });
 
   factory PostModel.fromMap(Map<String, dynamic> data, String documentId) {
@@ -32,6 +34,7 @@ class PostModel {
       userName: data['userName'] ?? '',
       restaurant: data['restaurant'] ?? '',
       postBody: data['postBody'] ?? '',
+      imageUrl: data['imageUrl'] as String?
     );
   }
 }

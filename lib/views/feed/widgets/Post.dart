@@ -7,9 +7,8 @@ import '../../../services/user_service.dart';
 
 class Post extends StatefulWidget {
   final PostModel data;
-  final String? samplePhoto;
 
-  const Post({super.key, required this.data, this.samplePhoto});
+  const Post({super.key, required this.data});
 
   @override
   State<Post> createState() => _PostState();
@@ -79,6 +78,11 @@ class _PostState extends State<Post> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+
+    // Replace `imageUrl` with the exact field name in your PostModel
+    final String? photoUrl = widget.data.imageUrl;
+    final bool hasImage = photoUrl != null && photoUrl.trim().isNotEmpty;
+
     final details = Padding(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
       child: Column(
@@ -129,8 +133,7 @@ class _PostState extends State<Post> {
                     Icons.star,
                     color: Colors.orangeAccent,
                   ),
-                  onRatingUpdate: (rating) {
-                  },
+                  onRatingUpdate: (rating) {},
                 ),
               ],
             ),
@@ -145,14 +148,14 @@ class _PostState extends State<Post> {
           Row(
             children: [
               TextButton.icon(
-                onPressed: (){_toggleLiked();},
+                onPressed: _toggleLiked,
                 icon: Icon(_isLiked ? Icons.favorite : Icons.favorite_border),
                 label: Text('$_likes', semanticsLabel: '$_likes likes'),
               ),
               const Spacer(),
               IconButton(
                 tooltip: _isSaved ? 'Remove bookmark' : 'Bookmark review',
-                onPressed: (){_toggleSaved();},
+                onPressed: _toggleSaved,
                 icon: Icon(_isSaved ? Icons.bookmark : Icons.bookmark_border),
               ),
             ],
@@ -160,46 +163,50 @@ class _PostState extends State<Post> {
         ],
       ),
     );
-    final photo = widget.samplePhoto;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 14),
-      child: photo == null
+      // If there is no image, return ONLY details with zero extra layout space
+      child: !hasImage
           ? details
           : LayoutBuilder(
-              builder: (context, constraints) {
-                final image = Image.asset(
-                  photo,
-                  fit: BoxFit.cover,
-                  semanticLabel: 'Sample meal photo',
-                );
-                if (constraints.maxWidth >= 620) {
-                  return Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: SizedBox(
-                            width: constraints.maxWidth * .38,
-                            height: 188,
-                            child: image,
-                          ),
-                        ),
-                      ),
-                      Expanded(child: details),
-                    ],
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AspectRatio(aspectRatio: 2, child: image),
-                    details,
-                  ],
-                );
-              },
-            ),
+        builder: (context, constraints) {
+          final image = Image.network(
+            photoUrl,
+            fit: BoxFit.cover,
+            semanticLabel: 'Meal photo for $_restaurant',
+            errorBuilder: (context, error, stackTrace) =>
+            const SizedBox.shrink(),
+          );
+
+          if (constraints.maxWidth >= 620) {
+            return Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      width: constraints.maxWidth * .38,
+                      height: 188,
+                      child: image,
+                    ),
+                  ),
+                ),
+                Expanded(child: details),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(aspectRatio: 2, child: image),
+              details,
+            ],
+          );
+        },
+      ),
     );
   }
 }
