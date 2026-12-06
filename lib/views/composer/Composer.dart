@@ -1,9 +1,10 @@
+import 'dart:io';
 import 'package:bite_feed/models/PostModel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:bite_feed/views/feed/widgets/Post.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 
 import '../../services/post_service.dart';
 
@@ -19,25 +20,28 @@ class _ComposerState extends State<Composer> {
   final _restaurantTitleController = TextEditingController();
   final _reviewBodyController = TextEditingController();
   final _dateController = TextEditingController();
-  DateTime? _selectedDate;
-  double _rating = 1;
+  final ImagePicker _picker = ImagePicker();
   final PostService postService = PostService();
 
+  XFile? _selectedImage;
+  DateTime? _selectedDate;
+  double _rating = 1;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
     _restaurantTitleController.dispose();
     _reviewBodyController.dispose();
+    _dateController.dispose();
     super.dispose();
   }
 
   Future<void> _pickDate() async {
     _selectedDate = await showDatePicker(
       context: context,
-      // show today if no date has been picked yet, otherwise the input date
       initialDate: _selectedDate ?? DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(), // users shouldn't make post about future visits
+      lastDate: DateTime.now(),
     );
 
     if (_selectedDate != null) {
@@ -47,22 +51,51 @@ class _ComposerState extends State<Composer> {
     }
   }
 
-  Future<void> _createPost() async{
-
-    PostModel newPost = PostModel(
-        likes: 0,
-        postDate: DateTime.now().toUtc(),// date post was made, utc everything to get rid of timezone diff, if any
-        //DateTime.parse throws a fit when using slashes, replace with - to parse
-        reviewDate: DateTime.parse(_dateController.text.replaceAll('/', '-')),
-        rating: _rating,
-        userName: 'static for now', //need a way to get current user ID instead of name
-        restaurant: _restaurantTitleController.text,
-        postBody: _reviewBodyController.text,
-        postId: '' // this doesn't matter on creation, it'll be set in firestore
+  Future<void> _pickImage() async {
+    final XFile? picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      imageQuality: 85,
     );
 
-    postService.createPost(newPost);
-    Navigator.of(context).pop();
+    if (picked != null) {
+      setState(() {
+        _selectedImage = picked;
+      });
+    }
+  }
+
+  Future<void> _createPost() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      PostModel newPost = PostModel(
+        likes: 0,
+        postDate: DateTime.now().toUtc(),
+        reviewDate: DateTime.parse(_dateController.text.replaceAll('/', '-')),
+        rating: _rating,
+        userName: 'static for now',
+        restaurant: _restaurantTitleController.text.trim(),
+        postBody: _reviewBodyController.text.trim(),
+        postId: '',
+      );
+
+      await postService.createPost(newPost, imageFile: _selectedImage);
+
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to post review: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
@@ -71,7 +104,7 @@ class _ComposerState extends State<Composer> {
       title: const Text('Compose a Review'),
       content: SizedBox(
         width: 500,
-        height: 500,
+        height: 550,
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -84,8 +117,9 @@ class _ComposerState extends State<Composer> {
                     labelText: 'What restaurant are you reviewing?',
                   ),
                   textInputAction: TextInputAction.next,
-                  validator: (value) =>
-                  (value == null || value.isEmpty) ? 'Select a Valid Restaurant' : null,
+                  validator: (value) => (value == null || value.isEmpty)
+                      ? 'Select a Valid Restaurant'
+                      : null,
                 ),
 
                 const SizedBox(height: 16),
@@ -96,11 +130,12 @@ class _ComposerState extends State<Composer> {
                   decoration: const InputDecoration(
                     labelText: 'Write your review',
                     alignLabelWithHint: true,
-                    border: OutlineInputBorder()
+                    border: OutlineInputBorder(),
                   ),
                   textInputAction: TextInputAction.next,
-                  validator: (value) =>
-                  (value == null || value.isEmpty) ? 'Please Add a Description' : null,
+                  validator: (value) => (value == null || value.isEmpty)
+                      ? 'Please Add a Description'
+                      : null,
                 ),
 
                 const SizedBox(height: 16),
@@ -114,15 +149,58 @@ class _ComposerState extends State<Composer> {
                     border: OutlineInputBorder(),
                     suffixIcon: Icon(Icons.calendar_today),
                   ),
-                  validator: (value) =>
-                  (value == null || value.isEmpty) ? 'Please Select a Date' : null,
+                  validator: (value) => (value == null || value.isEmpty)
+                      ? 'Please Select a Date'
+                      : null,
                 ),
 
-                SizedBox(height: 32),
+                const SizedBox(height: 20),
+
+                if (_selectedImage != null) ...[
+                  Stack(
+                    alignment: Alignment.topRight,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child:
+                        Image.file(
+                          File(_selectedImage!.path),
+                          height: 150,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const CircleAvatar(
+                          backgroundColor: Colors.black54,
+                          radius: 14,
+                          child: Icon(Icons.close, size: 16, color: Colors.white),
+                        ),
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => setState(() => _selectedImage = null),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+
+                OutlinedButton.icon(
+                  onPressed: _isSubmitting ? null : _pickImage,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(
+                    _selectedImage == null
+                        ? 'Add Photo (Optional)'
+                        : 'Change Photo',
+                  ),
+                ),
+
+                const SizedBox(height: 20),
 
                 RatingBar.builder(
                   initialRating: 1,
                   minRating: 1,
+                  allowHalfRating: true,
                   direction: Axis.horizontal,
                   itemCount: 5,
                   itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -135,14 +213,25 @@ class _ComposerState extends State<Composer> {
                   },
                 ),
 
+                const SizedBox(height: 20),
+
                 FilledButton(
-                    onPressed: _createPost,
-                    child: const Text('Post Review'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.deepOrangeAccent,
-                      foregroundColor: Colors.white
+                  onPressed: _isSubmitting ? null : _createPost,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.deepOrangeAccent,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
                     ),
-                )
+                  )
+                      : const Text('Post Review'),
+                ),
               ],
             ),
           ),
