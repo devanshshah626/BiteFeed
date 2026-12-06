@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/PostModel.dart';
@@ -6,9 +7,8 @@ import '../../../services/user_service.dart';
 
 class Post extends StatefulWidget {
   final PostModel data;
-  final String? samplePhoto;
 
-  const Post({super.key, required this.data, this.samplePhoto});
+  const Post({super.key, required this.data});
 
   @override
   State<Post> createState() => _PostState();
@@ -78,6 +78,11 @@ class _PostState extends State<Post> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+
+    // Replace `imageUrl` with the exact field name in your PostModel
+    final String? photoUrl = widget.data.imageUrl;
+    final bool hasImage = photoUrl != null && photoUrl.trim().isNotEmpty;
+
     final details = Padding(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
       child: Column(
@@ -116,16 +121,20 @@ class _PostState extends State<Post> {
             label: '${widget.data.rating} out of 5 stars',
             child: Row(
               children: [
-                for (var index = 0; index < 5; index++)
-                  Icon(
-                    widget.data.rating >= index + 1
-                        ? Icons.star
-                        : widget.data.rating > index
-                        ? Icons.star_half
-                        : Icons.star_outline,
-                    size: 18,
-                    color: scheme.secondary,
+                RatingBar.builder(
+                  itemSize: 24,
+                  initialRating: widget.data.rating,
+                  minRating: 1,
+                  ignoreGestures: true,
+                  direction: Axis.horizontal,
+                  itemCount: 5,
+                  itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: Colors.orangeAccent,
                   ),
+                  onRatingUpdate: (rating) {},
+                ),
               ],
             ),
           ),
@@ -139,14 +148,14 @@ class _PostState extends State<Post> {
           Row(
             children: [
               TextButton.icon(
-                onPressed: (){_userService.toggleLike;},
+                onPressed: _toggleLiked,
                 icon: Icon(_isLiked ? Icons.favorite : Icons.favorite_border),
                 label: Text('$_likes', semanticsLabel: '$_likes likes'),
               ),
               const Spacer(),
               IconButton(
                 tooltip: _isSaved ? 'Remove bookmark' : 'Bookmark review',
-                onPressed: (){_userService.toggleFavourite;},
+                onPressed: _toggleSaved,
                 icon: Icon(_isSaved ? Icons.bookmark : Icons.bookmark_border),
               ),
             ],
@@ -154,46 +163,50 @@ class _PostState extends State<Post> {
         ],
       ),
     );
-    final photo = widget.samplePhoto;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 14),
-      child: photo == null
+      // If there is no image, return ONLY details with zero extra layout space
+      child: !hasImage
           ? details
           : LayoutBuilder(
-              builder: (context, constraints) {
-                final image = Image.asset(
-                  photo,
-                  fit: BoxFit.cover,
-                  semanticLabel: 'Sample meal photo',
-                );
-                if (constraints.maxWidth >= 620) {
-                  return Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: SizedBox(
-                            width: constraints.maxWidth * .38,
-                            height: 188,
-                            child: image,
-                          ),
-                        ),
-                      ),
-                      Expanded(child: details),
-                    ],
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AspectRatio(aspectRatio: 2, child: image),
-                    details,
-                  ],
-                );
-              },
-            ),
+        builder: (context, constraints) {
+          final image = Image.network(
+            photoUrl,
+            fit: BoxFit.cover,
+            semanticLabel: 'Meal photo for $_restaurant',
+            errorBuilder: (context, error, stackTrace) =>
+            const SizedBox.shrink(),
+          );
+
+          if (constraints.maxWidth >= 620) {
+            return Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      width: constraints.maxWidth * .38,
+                      height: 188,
+                      child: image,
+                    ),
+                  ),
+                ),
+                Expanded(child: details),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(aspectRatio: 2, child: image),
+              details,
+            ],
+          );
+        },
+      ),
     );
   }
 }
