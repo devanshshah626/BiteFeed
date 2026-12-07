@@ -2,7 +2,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import '../models/PostModel.dart';
+import '../models/post_model.dart';
 
 class RestaurantService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;

@@ -1,10 +1,10 @@
 
-import 'package:bite_feed/models/RestaurantModel.dart';
+import 'package:bite_feed/models/restaurant_model.dart';
 import 'package:flutter/material.dart';
 import 'package:maplibre/maplibre.dart';
 
-import '../../controllers/RestaurantController.dart';
-import '../../models/PostModel.dart';
+import '../../controllers/restaurant_controller.dart';
+import '../../models/post_model.dart';
 import '../../services/restaurant_service.dart';
 
 class MapComponent extends StatefulWidget {

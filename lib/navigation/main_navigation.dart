@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:bite_feed/views/map/MapPage.dart';
 
 import '../views/profile/ProfilePage.dart';
-import '../views/auth/login_view.dart';
+import '../views/auth/LoginView.dart';
 import '../repositories/auth_repository.dart';
 import 'desktop_navigation.dart';
 

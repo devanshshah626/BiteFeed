@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bite_feed/views/feed/widgets/Post.dart';
 
-import '../../../models/PostModel.dart';
+import '../../../models/post_model.dart';
 import '../../../services/post_service.dart';
 
 class FeedPage extends StatefulWidget {
