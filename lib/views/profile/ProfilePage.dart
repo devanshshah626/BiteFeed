@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:bite_feed/models/PostModel.dart';
+import 'package:bite_feed/repositories/auth_repository.dart';
 import 'package:bite_feed/services/notification_service.dart';
 import 'package:bite_feed/services/user_service.dart';
-import 'package:bite_feed/views/profile/widgets/StarRatingWidget.dart';
+import 'package:bite_feed/views/feed/widgets/Post.dart';
+
+import '../widgets/theme_toggle.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -79,43 +83,57 @@ class _ProfilePageState extends State<ProfilePage> {
         final userData = userSnapshot.data ?? {};
         final rawUsername = (userData['username'] ?? '').toString().trim();
         final username = rawUsername.isNotEmpty ? rawUsername : 'User';
-        final handle = (userData['handle'] ??
-                '@${username.toLowerCase().replaceAll(' ', '_')}')
-            .toString();
+        final handle =
+            (userData['handle'] ??
+                    '@${username.toLowerCase().replaceAll(' ', '_')}')
+                .toString();
         final bio = (userData['bio'] ?? 'No bio yet.').toString();
-        return StreamBuilder<List<UserDataMap>>(
-          stream: _userService.getUserReviewsStream(),
-          builder: (context, reviewsSnapshot) {
-            final reviews = reviewsSnapshot.data ?? [];
 
-            return StreamBuilder<List<UserDataMap>>(
-              stream: _userService.getSavedSpotsStream(),
-              builder: (context, savedSnapshot) {
-                final savedSpots = savedSnapshot.data ?? [];
+        return StreamBuilder<List<PostModel>>(
+          stream: _userService.getLikedPostsStream(),
+          builder: (context, likedSnapshot) {
+            final likedPosts = likedSnapshot.data ?? [];
 
+            return StreamBuilder<List<PostModel>>(
+              stream: _userService.getFavouritedPostsStream(),
+              builder: (context, favouritedSnapshot) {
+                final favouritedPosts = favouritedSnapshot.data ?? [];
+
+                final theme = Theme.of(context);
+                final scheme = theme.colorScheme;
                 return DefaultTabController(
                   length: 2,
                   child: Scaffold(
-                    backgroundColor: Colors.grey[100],
                     appBar: AppBar(
-                      backgroundColor: Colors.white,
-                      elevation: 0,
-                      title: const Text(
+                      title: Text(
                         'Profile',
-                        style: TextStyle(
-                          color: Colors.black87,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: theme.textTheme.headlineMedium,
                       ),
                       actions: [
+                        const ThemeToggle(),
                         IconButton(
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            color: Colors.black87,
-                          ),
+                          icon: const Icon(Icons.edit_outlined),
                           onPressed: () =>
                               _showEditProfileDialog(username, bio),
                           tooltip: 'Edit Profile',
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.logout),
+                          tooltip: 'Sign out',
+                          onPressed: () async {
+                            try {
+                              await AuthRepository().signOut();
+                            } catch (_) {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not sign out. Try again.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),
@@ -123,7 +141,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       children: [
                         // Top Profile Header
                         Container(
-                          color: Colors.white,
+                          color: scheme.surfaceContainerLow,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 16,
@@ -135,12 +153,10 @@ class _ProfilePageState extends State<ProfilePage> {
                                 children: [
                                   CircleAvatar(
                                     radius: 36,
-                                    backgroundColor: Colors.deepOrange.shade100,
-                                    child: const Icon(
-                                      Icons.person,
-                                      size: 40,
-                                      color: Colors.deepOrange,
-                                    ),
+                                    backgroundColor: scheme.secondaryContainer,
+                                    foregroundColor:
+                                        scheme.onSecondaryContainer,
+                                    child: const Icon(Icons.person, size: 40),
                                   ),
                                   const SizedBox(width: 24),
                                   Expanded(
@@ -149,11 +165,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                           MainAxisAlignment.spaceAround,
                                       children: [
                                         _buildStatColumn(
-                                          reviews.length.toString(),
-                                          'Reviews',
+                                          likedPosts.length.toString(),
+                                          'Liked',
                                         ),
                                         _buildStatColumn(
-                                          savedSpots.length.toString(),
+                                          favouritedPosts.length.toString(),
                                           'Saved',
                                         ),
                                         _buildStatColumn(
@@ -176,10 +192,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                               Text(
                                 handle,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                ),
+                                style: const TextStyle(fontSize: 14),
                               ),
                               const SizedBox(height: 8),
                               Text(bio, style: const TextStyle(fontSize: 14)),
@@ -187,21 +200,18 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                         ),
 
-                        // Tabs for My Reviews vs Saved Spots
+                        // Tabs for Liked Posts vs Saved Posts
                         Container(
-                          color: Colors.white,
+                          color: scheme.surfaceContainerLow,
                           child: const TabBar(
-                            labelColor: Colors.deepOrange,
-                            unselectedLabelColor: Colors.grey,
-                            indicatorColor: Colors.deepOrange,
                             tabs: [
                               Tab(
-                                icon: Icon(Icons.rate_review_outlined),
-                                text: 'My Reviews',
+                                icon: Icon(Icons.favorite_border),
+                                text: 'Liked Posts',
                               ),
                               Tab(
                                 icon: Icon(Icons.bookmark_border),
-                                text: 'Saved Spots',
+                                text: 'Saved Posts',
                               ),
                             ],
                           ),
@@ -211,163 +221,36 @@ class _ProfilePageState extends State<ProfilePage> {
                         Expanded(
                           child: TabBarView(
                             children: [
-                              // Tab 1: Firestore Reviews
-                              reviews.isEmpty
+                              // Tab 1: Firestore Liked Posts
+                              likedPosts.isEmpty
                                   ? const Center(
-                                      child: Text(
-                                        'No reviews yet. Tap + to post your first bite!',
-                                        style: TextStyle(color: Colors.grey),
-                                      ),
+                                      child: Text('No liked posts yet.'),
                                     )
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(12),
-                                      itemCount: reviews.length,
+                                      itemCount: likedPosts.length,
                                       itemBuilder: (context, index) {
-                                        final item = reviews[index];
-                                        final rating = (item['rating'] is int)
-                                            ? item['rating'] as int
-                                            : 5;
-                                        return Card(
-                                          margin: const EdgeInsets.only(
-                                            bottom: 12,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(14),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Row(
-                                                      children: [
-                                                        const Icon(
-                                                          Icons.location_on,
-                                                          color:
-                                                              Colors.deepOrange,
-                                                          size: 18,
-                                                        ),
-                                                        const SizedBox(
-                                                          width: 4,
-                                                        ),
-                                                        Text(
-                                                          (item['restaurant'] ??
-                                                                  'Unknown Spot')
-                                                              .toString(),
-                                                          style:
-                                                              const TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                            fontSize: 16,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    Text(
-                                                      _userService.formatDate(
-                                                        item['reviewDate'],
-                                                      ),
-                                                      style: const TextStyle(
-                                                        color: Colors.grey,
-                                                        fontSize: 12,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 6),
-                                                StarRatingWidget(
-                                                  rating: rating,
-                                                ),
-                                                const SizedBox(height: 8),
-                                                Text(
-                                                  (item['postBody'] ?? '')
-                                                      .toString(),
-                                                  style: const TextStyle(
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 10),
-                                                Row(
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.favorite_border,
-                                                      size: 16,
-                                                      color: Colors.grey,
-                                                    ),
-                                                    const SizedBox(width: 4),
-                                                    Text(
-                                                      '${item['likes'] ?? 0}',
-                                                      style: const TextStyle(
-                                                        color: Colors.grey,
-                                                        fontSize: 13,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
+                                        final post = likedPosts[index];
+                                        return Post(
+                                          key: ValueKey(post.postId),
+                                          data: post,
                                         );
                                       },
                                     ),
 
                               // Tab 2: Firestore Favourited Posts
-                              savedSpots.isEmpty
+                              favouritedPosts.isEmpty
                                   ? const Center(
-                                      child: Text(
-                                        'No saved spots yet.',
-                                        style: TextStyle(color: Colors.grey),
-                                      ),
+                                      child: Text('No saved posts yet.'),
                                     )
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(12),
-                                      itemCount: savedSpots.length,
+                                      itemCount: favouritedPosts.length,
                                       itemBuilder: (context, index) {
-                                        final spot = savedSpots[index];
-                                        return Card(
-                                          margin: const EdgeInsets.only(
-                                            bottom: 10,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          child: ListTile(
-                                            leading: CircleAvatar(
-                                              backgroundColor:
-                                                  Colors.deepOrange.shade50,
-                                              child: const Icon(
-                                                Icons.restaurant,
-                                                color: Colors.deepOrange,
-                                              ),
-                                            ),
-                                            title: Text(
-                                              (spot['restaurant'] ??
-                                                      spot['name'] ??
-                                                      'Saved Spot')
-                                                  .toString(),
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            subtitle: Text(
-                                              (spot['postBody'] ??
-                                                      spot['address'] ??
-                                                      '')
-                                                  .toString(),
-                                            ),
-                                            trailing: const Icon(
-                                              Icons.bookmark,
-                                              color: Colors.deepOrange,
-                                            ),
-                                          ),
+                                        final post = favouritedPosts[index];
+                                        return Post(
+                                          key: ValueKey(post.postId),
+                                          data: post,
                                         );
                                       },
                                     ),
@@ -394,7 +277,7 @@ class _ProfilePageState extends State<ProfilePage> {
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 13)),
       ],
     );
   }

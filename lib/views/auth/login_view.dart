@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../widgets/theme_toggle.dart';
+
 import '../../viewmodels/auth/login_viewmodel.dart';
 
 class LoginView extends StatefulWidget {
@@ -14,14 +16,17 @@ class _LoginViewState extends State<LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   final _viewModel = LoginViewModel();
 
   bool _obscurePassword = true;
+  bool _isCreatingAccount = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _viewModel.dispose();
     super.dispose();
   }
@@ -29,10 +34,15 @@ class _LoginViewState extends State<LoginView> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final success = await _viewModel.signIn(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-    );
+    final success = _isCreatingAccount
+        ? await _viewModel.createAccount(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          )
+        : await _viewModel.signIn(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
 
     if (!mounted) return;
     if (!success) return;
@@ -45,6 +55,7 @@ class _LoginViewState extends State<LoginView> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      appBar: AppBar(actions: const [ThemeToggle()]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -57,17 +68,28 @@ class _LoginViewState extends State<LoginView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Align(
+                      child: CircleAvatar(
+                        radius: 26,
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: theme.colorScheme.onPrimary,
+                        child: const Icon(Icons.restaurant_menu),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Text(
                       'BiteFeed',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineLarge?.copyWith(
+                      style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: theme.colorScheme.primary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Sign in to continue',
+                      _isCreatingAccount
+                          ? 'Create an account to try BiteFeed'
+                          : 'Sign in to continue',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge,
                     ),
@@ -99,9 +121,13 @@ class _LoginViewState extends State<LoginView> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
+                      textInputAction: _isCreatingAccount
+                          ? TextInputAction.next
+                          : TextInputAction.done,
                       autofillHints: const [AutofillHints.password],
-                      onFieldSubmitted: (_) => _submit(),
+                      onFieldSubmitted: (_) {
+                        if (!_isCreatingAccount) _submit();
+                      },
                       decoration: InputDecoration(
                         labelText: 'Password',
                         prefixIcon: const Icon(Icons.lock_outline),
@@ -126,12 +152,33 @@ class _LoginViewState extends State<LoginView> {
                         if (value == null || value.isEmpty) {
                           return 'Enter your password';
                         }
-                        if (value.length < 6) {
+                        if (_isCreatingAccount && value.length < 6) {
                           return 'Password must be at least 6 characters';
                         }
                         return null;
                       },
                     ),
+                    if (_isCreatingAccount) ...[
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _confirmPasswordController,
+                        obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(),
+                        decoration: const InputDecoration(
+                          labelText: 'Confirm password',
+                          prefixIcon: Icon(Icons.lock_outline),
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (_isCreatingAccount &&
+                              value != _passwordController.text) {
+                            return 'Passwords do not match';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     ListenableBuilder(
                       listenable: _viewModel,
@@ -159,15 +206,33 @@ class _LoginViewState extends State<LoginView> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : const Text('Sign in'),
+                                  : Text(
+                                      _isCreatingAccount
+                                          ? 'Create account'
+                                          : 'Sign in',
+                                    ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: _viewModel.isLoading
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        _isCreatingAccount =
+                                            !_isCreatingAccount;
+                                        _viewModel.clearError();
+                                      });
+                                    },
+                              child: Text(
+                                _isCreatingAccount
+                                    ? 'Already have an account? Sign in'
+                                    : 'Need a sample user? Create an account',
+                              ),
                             ),
                           ],
                         );
                       },
                     ),
-
-                    // TODO(tamim): Add the evaluator test-login button here
-                    // once the backend team provides the seeded account.
                   ],
                 ),
               ),

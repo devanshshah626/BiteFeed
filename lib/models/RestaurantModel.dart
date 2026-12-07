@@ -1,3 +1,5 @@
+import 'package:maplibre/maplibre.dart';
+
 class RestaurantModel {
   String id;
   String name;
@@ -16,7 +18,10 @@ class RestaurantModel {
     this.latitude,
     this.longitude,
   );
-
+  Geographic get geographic => Geographic(
+    lon: longitude,
+    lat: latitude,
+  );
   factory RestaurantModel.fromJson(Map<String, dynamic> json) {
     return RestaurantModel(
       json['id']?.toString() ?? '',

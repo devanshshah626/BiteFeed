@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:bite_feed/views/composer/Composer.dart';
 import 'package:bite_feed/views/feed/widgets/FeedPage.dart';
 import 'package:flutter/material.dart';
@@ -6,9 +9,23 @@ import 'package:bite_feed/views/map/MapPage.dart';
 
 import '../views/profile/ProfilePage.dart';
 import '../views/auth/login_view.dart';
+import '../repositories/auth_repository.dart';
+import 'desktop_navigation.dart';
+
+final _authRepository = AuthRepository();
+final _authStateNotifier = AuthStateNotifier(_authRepository.authStateChanges);
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/login',
+  refreshListenable: _authStateNotifier,
+  redirect: (context, state) {
+    final isSignedIn = _authRepository.currentUser != null;
+    final isOnLoginPage = state.matchedLocation == '/login';
+
+    if (!isSignedIn && !isOnLoginPage) return '/login';
+    if (isSignedIn && isOnLoginPage) return '/feed';
+    return null;
+  },
   routes: [
     GoRoute(path: '/login', builder: (context, state) => const LoginView()),
     StatefulShellRoute.indexedStack(
@@ -32,6 +49,21 @@ final GoRouter appRouter = GoRouter(
   ],
 );
 
+/// Refreshes GoRouter whenever Firebase reports a sign-in or sign-out event.
+class AuthStateNotifier extends ChangeNotifier {
+  AuthStateNotifier(Stream<User?> authStateChanges) {
+    _subscription = authStateChanges.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<User?> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
 class MainNavigationPage extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -39,19 +71,24 @@ class MainNavigationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void compose() =>
+        showDialog(context: context, builder: (_) => const Composer());
+    if (MediaQuery.sizeOf(context).width >= 960) {
+      return Scaffold(
+        body: Row(
+          children: [
+            DesktopNavigation(shell: navigationShell, compose: compose),
+            Expanded(child: navigationShell),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: navigationShell,
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (BuildContext) {
-              return Composer();
-            },
-          );
-        },
-
-        child: const Icon(Icons.add),
+        tooltip: 'Write review',
+        onPressed: compose,
+        child: const Icon(Icons.edit_outlined),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,

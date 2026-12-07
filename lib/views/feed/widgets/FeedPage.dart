@@ -1,67 +1,111 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bite_feed/views/feed/widgets/Post.dart';
 
 import '../../../models/PostModel.dart';
+import '../../../services/post_service.dart';
 
-class FeedPage extends StatelessWidget {
-  FeedPage({super.key});
+class FeedPage extends StatefulWidget {
+  const FeedPage({super.key});
 
-  // just dummy data for now, will change to read from db when its set up
-  final List<PostModel> posts = [
-    PostModel(
-      likes: 42,
-      isLiked: true,
-      isSaved: false,
-      reviewDate: DateTime.now().subtract(Duration(hours: 2)),
-      userName: "AlexEatsWorld",
-      restaurant: "The Golden Noodle",
-      postBody: "Hands down the best spicy miso ramen in the city! The broth was rich and the chashu pork melted in my mouth. 10/10 will come back.",
-      rating: 2.5,
-      postDate: DateTime.now().subtract(Duration(hours: 2))
-    ),
-    PostModel(
-      likes: 128,
-      isLiked: false,
-      isSaved: true,
-      reviewDate: DateTime.now().subtract(Duration(days: 1)),
-      userName: "Sarah_Connoisseur",
-      restaurant: "Le Petit Bistro",
-      postBody: "Tried their tasting menu tonight. The duck confit was perfectly crisp, but the service was a bit slow for a Tuesday night.",
-        rating: 2.5,
-        postDate: DateTime.now().subtract(Duration(hours: 2))
-    ),
-    PostModel(
-      likes: 0,
-      isLiked: false,
-      isSaved: false,
-      reviewDate: DateTime.now().subtract(Duration(days: 3)),
-      userName: "BurgerBoss",
-      restaurant: "Smashed & Stacked",
-      postBody: "Decent smash burgers, but nothing groundbreaking. Truffle fries are definitely worth ordering though!",
-        rating: 2.5,
-        postDate: DateTime.now().subtract(Duration(hours: 2))
-    ),
-    PostModel(
-      likes: 256,
-      isLiked: true,
-      isSaved: true,
-      reviewDate: DateTime.now().subtract(Duration(days: 5)),
-      userName: "CafeCaffeine",
-      restaurant: "Roast & Brew Co.",
-      postBody: "Found my new favorite remote work spot. Incredible oat milk lattes and the lavender croissants are to die for. ☕✨",
-        rating: 2.5,
-        postDate: DateTime.now().subtract(Duration(hours: 2))
-    ),
-  ];
+  @override
+  State<FeedPage> createState() => _FeedPageState();
+}
+
+class _FeedPageState extends State<FeedPage> {
+  final PostService _postService = PostService();
+  final ScrollController _scrollController = ScrollController();
+
+  final List<PostModel> _posts = [];
+  DocumentSnapshot? _lastDocument;
+  bool _isInitialLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInitialPosts();
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200 &&
+          !_isLoadingMore &&
+          !_isInitialLoading &&
+          _hasMore) {
+        _loadMorePosts();
+      }
+    });
+  }
+
+  Future<void> _loadInitialPosts() async {
+    setState(() {
+      _isInitialLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final result = await _postService.getUserFeed(limit: 10);
+      if (!mounted) return;
+
+      setState(() {
+        _posts
+          ..clear()
+          ..addAll(result.posts);
+        _lastDocument = result.lastDocument;
+        _hasMore = result.posts.length == 10;
+        _isInitialLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Failed to load reviews: $e';
+        _isInitialLoading = false;
+      });
+    }
+  }
+
+  Future<void> _loadMorePosts() async {
+    setState(() => _isLoadingMore = true);
+
+    try {
+      final result = await _postService.getUserFeed(
+        limit: 10,
+        lastDocument: _lastDocument,
+      );
+      if (!mounted) return;
+
+      setState(() {
+        _posts.addAll(result.posts);
+        _lastDocument = result.lastDocument;
+        _hasMore = result.posts.length == 10;
+        _isLoadingMore = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoadingMore = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('BiteFeed'),
+        title: Text(
+          'Latest reviews',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
         actions: [
           IconButton(
+            tooltip: 'Profile',
             icon: const Icon(Icons.person_outline),
             onPressed: () {
               context.push('/profile');
@@ -69,12 +113,66 @@ class FeedPage extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView.builder(
-        itemCount: posts.length,
-        itemBuilder: (context, index) {
-          final postData = posts[index];
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1020),
+          child: _buildFeedContent(),
+        ),
+      ),
+    );
+  }
 
-          return Post(data: postData);
+  Widget _buildFeedContent() {
+    if (_isInitialLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(_errorMessage!),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: _loadInitialPosts,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_posts.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _loadInitialPosts,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
+          children: const [
+            SizedBox(height: 180),
+            Center(child: Text('No reviews yet.')),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadInitialPosts,
+      child: ListView.builder(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
+        itemCount: _posts.length + (_isLoadingMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == _posts.length) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          return Post(data: _posts[index]);
         },
       ),
     );
