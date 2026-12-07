@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bite_feed/models/PostModel.dart';
+import 'package:bite_feed/models/post_model.dart';
 import 'package:bite_feed/repositories/auth_repository.dart';
 import 'package:bite_feed/services/notification_service.dart';
 import 'package:bite_feed/services/user_service.dart';

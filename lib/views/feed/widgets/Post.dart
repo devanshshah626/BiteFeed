@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
 
-import '../../../models/PostModel.dart';
+import '../../../models/post_model.dart';
 import '../../../services/user_service.dart';
 
 class Post extends StatefulWidget {

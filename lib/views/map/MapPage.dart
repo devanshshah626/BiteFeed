@@ -1,4 +1,4 @@
-import 'package:bite_feed/models/RestaurantModel.dart';
+import 'package:bite_feed/models/restaurant_model.dart';
 import 'package:bite_feed/views/map/MapComponent.dart';
 import 'package:flutter/material.dart';
 

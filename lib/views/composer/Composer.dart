@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:bite_feed/models/PostModel.dart';
+import 'package:bite_feed/models/post_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';

@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/LocationModel.dart';
-import '../models/RestaurantModel.dart';
+import '../models/location_model.dart';
+import '../models/restaurant_model.dart';
 
 abstract final class RestaurantController {
   static const String url =
